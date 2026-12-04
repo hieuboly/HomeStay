@@ -7,6 +7,7 @@ import com.homestay.repository.UserRepository;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
+import org.springframework.beans.factory.annotation.Value;
 
 import java.math.BigDecimal;
 
@@ -16,11 +17,14 @@ public class DataSeeder implements CommandLineRunner {
     private final RoomRepository roomRepository;
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final String adminSeedPassword;
 
-    public DataSeeder(RoomRepository roomRepository, UserRepository userRepository, PasswordEncoder passwordEncoder) {
+    public DataSeeder(RoomRepository roomRepository, UserRepository userRepository, PasswordEncoder passwordEncoder,
+                      @Value("${app.seed.admin-password:}") String adminSeedPassword) {
         this.roomRepository = roomRepository;
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
+        this.adminSeedPassword = adminSeedPassword;
     }
 
     @Override
@@ -79,11 +83,11 @@ public class DataSeeder implements CommandLineRunner {
                 .build());
         }
 
-        if (userRepository.findByUsername("admin").isEmpty()) {
+        if (!adminSeedPassword.isBlank() && userRepository.findByUsername("admin").isEmpty()) {
             userRepository.save(User.builder()
                 .username("admin")
                 .email("admin@staynest.vn")
-                .password(passwordEncoder.encode("admin123"))
+                .password(passwordEncoder.encode(adminSeedPassword))
                 .role("ADMIN")
                 .build());
         }

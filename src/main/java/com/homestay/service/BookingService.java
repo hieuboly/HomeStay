@@ -1,45 +1,60 @@
 package com.homestay.service;
 
 import com.homestay.entity.Booking;
+import com.homestay.dto.BookingRequest;
+import com.homestay.domain.BookingPolicy;
 import com.homestay.entity.Room;
 import com.homestay.entity.User;
 import com.homestay.repository.BookingRepository;
+import com.homestay.repository.RoomRepository;
+import com.homestay.repository.UserRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.security.access.AccessDeniedException;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.time.temporal.ChronoUnit;
 import java.util.List;
 
 @Service
 public class BookingService {
 
     private final BookingRepository bookingRepository;
+    private final RoomRepository roomRepository;
+    private final UserRepository userRepository;
+    private final BookingPolicy bookingPolicy = new BookingPolicy();
 
-    public BookingService(BookingRepository bookingRepository) {
+    public BookingService(BookingRepository bookingRepository, RoomRepository roomRepository, UserRepository userRepository) {
         this.bookingRepository = bookingRepository;
+        this.roomRepository = roomRepository;
+        this.userRepository = userRepository;
     }
 
-    public Booking createBooking(Room room, User user, LocalDate checkInDate, LocalDate checkOutDate,
-                                 Integer guestCount, String customerName, String customerPhone, String notes) {
-        long nights = ChronoUnit.DAYS.between(checkInDate, checkOutDate);
-        if (nights <= 0) {
-            throw new IllegalArgumentException("Ngày trả phòng phải sau ngày nhận phòng.");
+    @Transactional
+    public Booking createBooking(Long roomId, String username, BookingRequest request) {
+        Room room = roomRepository.findByIdForUpdate(roomId).filter(Room::isActive)
+            .orElseThrow(() -> new IllegalArgumentException("Phòng hiện không khả dụng."));
+        User user = username == null ? null : userRepository.findByUsername(username).orElse(null);
+        LocalDate checkInDate = request.getCheckInDate();
+        LocalDate checkOutDate = request.getCheckOutDate();
+        BigDecimal totalPrice = bookingPolicy.calculatePrice(
+            room.getPricePerNight(), room.getMaxGuests(), checkInDate, checkOutDate, request.getGuestCount());
+        if (bookingRepository.existsByRoom_IdAndStatusNotAndCheckInDateLessThanAndCheckOutDateGreaterThan(
+            roomId, "CANCELLED", checkOutDate, checkInDate)) {
+            throw new IllegalArgumentException("Phòng đã được đặt trong khoảng thời gian này.");
         }
-
-        BigDecimal totalPrice = room.getPricePerNight().multiply(BigDecimal.valueOf(nights));
 
         Booking booking = Booking.builder()
             .room(room)
             .user(user)
             .checkInDate(checkInDate)
             .checkOutDate(checkOutDate)
-            .guestCount(guestCount)
+            .guestCount(request.getGuestCount())
             .totalPrice(totalPrice)
             .status("PENDING")
-            .customerName(customerName)
-            .customerPhone(customerPhone)
-            .notes(notes)
+            .customerName(request.getCustomerName())
+            .customerPhone(request.getCustomerPhone())
+            .notes(request.getNotes())
             .build();
 
         return bookingRepository.save(booking);
@@ -47,5 +62,20 @@ public class BookingService {
 
     public List<Booking> getAllBookings() {
         return bookingRepository.findAll();
+    }
+
+    @Transactional(readOnly = true)
+    public Booking getBookingById(Long bookingId, String username, boolean administrator) {
+        Booking booking = bookingRepository.findById(bookingId)
+            .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy đặt phòng."));
+        if (!administrator && (booking.getUser() == null || !booking.getUser().getUsername().equals(username))) {
+            throw new AccessDeniedException("Bạn không có quyền xem đặt phòng này.");
+        }
+        return booking;
+    }
+
+    @Transactional(readOnly = true)
+    public List<Booking> getBookingHistory(String username) {
+        return bookingRepository.findByUser_UsernameOrderByCheckInDateDesc(username);
     }
 }

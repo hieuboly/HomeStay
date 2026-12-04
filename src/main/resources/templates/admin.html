@@ -14,17 +14,18 @@
             <span class="eyebrow">Quản lý</span>
             <h2>Thêm phòng mới</h2>
         </div>
-        <form th:action="@{/admin/rooms}" method="post" class="admin-form card-panel">
+        <div th:if="${errorMessage}" class="message error-message" th:text="${errorMessage}">Lỗi</div>
+        <form th:action="@{/admin/rooms}" th:object="${roomRequest}" method="post" class="admin-form card-panel">
             <div class="two-col-grid">
-                <div class="field-group"><label>Tiêu đề</label><input name="title" required></div>
-                <div class="field-group"><label>Thành phố</label><input name="city" required></div>
-                <div class="field-group"><label>Giá / đêm</label><input type="number" name="pricePerNight" required></div>
-                <div class="field-group"><label>Số khách tối đa</label><input type="number" name="maxGuests" required></div>
-                <div class="field-group"><label>Phòng ngủ</label><input type="number" name="bedrooms" required></div>
-                <div class="field-group"><label>Phòng tắm</label><input type="number" name="bathrooms" required></div>
-                <div class="field-group"><label>Đánh giá</label><input type="number" name="rating" min="1" max="5" required></div>
-                <div class="field-group"><label>Ảnh</label><input name="imageUrl" required></div>
-                <div class="field-group full-width"><label>Mô tả</label><textarea name="description" rows="4" required></textarea></div>
+                <div class="field-group"><label>Tiêu đề</label><input th:field="*{title}" required maxlength="150"></div>
+                <div class="field-group"><label>Thành phố</label><input th:field="*{city}" required maxlength="100"></div>
+                <div class="field-group"><label>Giá / đêm</label><input type="number" th:field="*{pricePerNight}" min="0.01" step="0.01" required></div>
+                <div class="field-group"><label>Số khách tối đa</label><input type="number" th:field="*{maxGuests}" min="1" required></div>
+                <div class="field-group"><label>Phòng ngủ</label><input type="number" th:field="*{bedrooms}" min="0" required></div>
+                <div class="field-group"><label>Phòng tắm</label><input type="number" th:field="*{bathrooms}" min="0" required></div>
+                <div class="field-group"><label>Đánh giá</label><input type="number" th:field="*{rating}" min="1" max="5" required></div>
+                <div class="field-group"><label>Ảnh</label><input th:field="*{imageUrl}" required maxlength="1000"></div>
+                <div class="field-group full-width"><label>Mô tả</label><textarea th:field="*{description}" rows="4" maxlength="1000"></textarea></div>
             </div>
             <button class="primary-btn" type="submit">Lưu phòng</button>
         </form>

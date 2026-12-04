@@ -26,30 +26,30 @@
         <div class="booking-form-panel card-panel">
             <h2>Thông tin đặt phòng</h2>
             <div th:if="${errorMessage}" class="message error-message" th:text="${errorMessage}">Lỗi</div>
-            <form th:action="@{/booking/{roomId}(roomId=${room.id})}" method="post">
+            <form th:action="@{/booking/{roomId}(roomId=${room.id})}" th:object="${bookingRequest}" method="post">
                 <div class="field-group">
                     <label for="checkInDate">Ngày nhận phòng</label>
-                    <input id="checkInDate" type="date" name="checkInDate" required>
+                    <input id="checkInDate" type="date" th:field="*{checkInDate}" required>
                 </div>
                 <div class="field-group">
                     <label for="checkOutDate">Ngày trả phòng</label>
-                    <input id="checkOutDate" type="date" name="checkOutDate" required>
+                    <input id="checkOutDate" type="date" th:field="*{checkOutDate}" required>
                 </div>
                 <div class="field-group">
                     <label for="guestCount">Số khách</label>
-                    <input id="guestCount" type="number" name="guestCount" min="1" max="10" required value="2">
+                    <input id="guestCount" type="number" th:field="*{guestCount}" min="1" th:attr="max=${room.maxGuests}" required>
                 </div>
                 <div class="field-group">
                     <label for="customerName">Họ tên</label>
-                    <input id="customerName" type="text" name="customerName" required>
+                    <input id="customerName" type="text" th:field="*{customerName}" required>
                 </div>
                 <div class="field-group">
                     <label for="customerPhone">Số điện thoại</label>
-                    <input id="customerPhone" type="text" name="customerPhone" required>
+                    <input id="customerPhone" type="text" th:field="*{customerPhone}" required>
                 </div>
                 <div class="field-group">
                     <label for="notes">Ghi chú</label>
-                    <textarea id="notes" name="notes" rows="3"></textarea>
+                    <textarea id="notes" th:field="*{notes}" rows="3"></textarea>
                 </div>
                 <button type="submit" class="primary-btn auth-btn">Xác nhận đặt phòng</button>
             </form>

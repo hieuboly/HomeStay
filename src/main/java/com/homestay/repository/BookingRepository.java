@@ -9,4 +9,6 @@ import java.util.List;
 @Repository
 public interface BookingRepository extends JpaRepository<Booking, Long> {
     List<Booking> findByUser_UsernameOrderByCheckInDateDesc(String username);
+    boolean existsByRoom_IdAndStatusNotAndCheckInDateLessThanAndCheckOutDateGreaterThan(
+        Long roomId, String excludedStatus, java.time.LocalDate checkOutDate, java.time.LocalDate checkInDate);
 }

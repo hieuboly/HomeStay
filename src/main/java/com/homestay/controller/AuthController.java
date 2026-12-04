@@ -1,23 +1,21 @@
 package com.homestay.controller;
 
-import com.homestay.entity.User;
-import com.homestay.repository.UserRepository;
-import org.springframework.security.crypto.password.PasswordEncoder;
+import com.homestay.dto.RegistrationRequest;
+import com.homestay.service.AccountService;
+import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 
 @Controller
 public class AuthController {
 
-    private final UserRepository userRepository;
-    private final PasswordEncoder passwordEncoder;
+    private final AccountService accountService;
 
-    public AuthController(UserRepository userRepository, PasswordEncoder passwordEncoder) {
-        this.userRepository = userRepository;
-        this.passwordEncoder = passwordEncoder;
+    public AuthController(AccountService accountService) {
+        this.accountService = accountService;
     }
 
     @GetMapping("/login")
@@ -30,29 +28,25 @@ public class AuthController {
         return "register";
     }
 
+    @org.springframework.web.bind.annotation.ModelAttribute("registrationRequest")
+    public RegistrationRequest registrationRequest() {
+        return new RegistrationRequest();
+    }
+
     @PostMapping("/register")
-    public String register(@RequestParam String username,
-                           @RequestParam String email,
-                           @RequestParam String password,
+    public String register(@Valid @org.springframework.web.bind.annotation.ModelAttribute("registrationRequest") RegistrationRequest request,
+                           BindingResult bindingResult,
                            Model model) {
-        if (userRepository.findByUsername(username).isPresent()) {
-            model.addAttribute("errorMessage", "Tên đăng nhập đã tồn tại.");
+        if (bindingResult.hasErrors()) {
+            model.addAttribute("errorMessage", bindingResult.getAllErrors().getFirst().getDefaultMessage());
             return "register";
         }
-
-        if (userRepository.findByEmail(email).isPresent()) {
-            model.addAttribute("errorMessage", "Email đã được sử dụng.");
+        try {
+            accountService.register(request);
+        } catch (IllegalArgumentException ex) {
+            model.addAttribute("errorMessage", ex.getMessage());
             return "register";
         }
-
-        User user = User.builder()
-            .username(username)
-            .email(email)
-            .password(passwordEncoder.encode(password))
-            .role("USER")
-            .build();
-
-        userRepository.save(user);
         return "redirect:/login?registered";
     }
 }
