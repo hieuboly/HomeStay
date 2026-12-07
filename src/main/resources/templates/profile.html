@@ -42,7 +42,7 @@
                 <tbody>
                 <tr th:each="booking : ${bookings}">
                     <td th:text="${booking.id}">1</td>
-                    <td th:text="${booking.room.title}">Homestay</td>
+                    <td th:text="${booking.room.homestay.name + ' - ' + booking.room.title}">Homestay</td>
                     <td th:text="${booking.checkInDate}">2026-10-10</td>
                     <td th:text="${booking.checkOutDate}">2026-10-12</td>
                     <td th:text="${#numbers.formatDecimal(booking.totalPrice, 0, 'COMMA', 0, 'POINT') + 'đ'}">0đ</td>
@@ -60,7 +60,7 @@
         </div>
         <div class="empty-state card-panel" th:if="${bookings.isEmpty()}">
             <p>Bạn chưa có lượt đặt phòng nào.</p>
-            <a class="primary-btn" th:href="@{/rooms}">Khám phá homestay</a>
+            <a class="primary-btn" th:href="@{/homestays}">Khám phá homestay</a>
         </div>
     </section>
 </main>

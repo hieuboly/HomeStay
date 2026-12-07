@@ -1,6 +1,6 @@
 package com.homestay.web;
 
-import com.homestay.room.RoomService;
+import com.homestay.room.HomestayService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -8,15 +8,15 @@ import org.springframework.web.bind.annotation.GetMapping;
 @Controller
 public class HomeController {
 
-    private final RoomService roomService;
+    private final HomestayService homestayService;
 
-    public HomeController(RoomService roomService) {
-        this.roomService = roomService;
+    public HomeController(HomestayService homestayService) {
+        this.homestayService = homestayService;
     }
 
     @GetMapping("/")
     public String home(Model model) {
-        model.addAttribute("featuredRooms", roomService.getFeaturedRooms());
+        model.addAttribute("results", homestayService.getFeatured());
         return "index";
     }
 }

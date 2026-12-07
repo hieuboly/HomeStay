@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
-public class BookingController {
+class BookingController {
 
     private final RoomService roomService;
     private final BookingService bookingService;
@@ -26,9 +26,12 @@ public class BookingController {
     }
 
     @GetMapping("/booking/{roomId}")
-    public String bookingForm(@PathVariable Long roomId, Model model) {
+    public String bookingForm(@PathVariable Long roomId,
+                              // Nhận sẵn ngày và số khách từ trang tìm kiếm; giá trị sai thì bỏ qua.
+                              @ModelAttribute("bookingRequest") BookingRequest bookingRequest,
+                              BindingResult bindingResult,
+                              Model model) {
         model.addAttribute("room", roomService.getActiveRoom(roomId));
-        model.addAttribute("bookingRequest", new BookingRequest());
         return "booking-form";
     }
 

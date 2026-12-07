@@ -23,7 +23,7 @@ public class SecurityConfig {
         http
             .authorizeHttpRequests(auth -> auth
                 .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
-                .requestMatchers("/", "/rooms", "/rooms/**", "/register", "/login", "/css/**", "/js/**", "/images/**", "/favicon.ico", "/.well-known/**").permitAll()
+                .requestMatchers("/", "/homestays", "/homestays/**", "/rooms/**", "/register", "/login", "/css/**", "/js/**", "/images/**", "/favicon.ico", "/.well-known/**").permitAll()
                 .requestMatchers("/admin/**").hasRole("ADMIN")
                 .anyRequest().authenticated()
             )

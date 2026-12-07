@@ -12,21 +12,24 @@ CREATE TABLE homestays (
     id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(255) NOT NULL,
     city VARCHAR(255) NOT NULL,
-    description VARCHAR(1000)
+    address VARCHAR(255) NOT NULL,
+    rating INT NOT NULL,
+    description VARCHAR(1000),
+    image_url VARCHAR(1000) NOT NULL
 );
 
 CREATE TABLE rooms (
     id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    homestay_id BIGINT NOT NULL,
     title VARCHAR(255) NOT NULL,
-    city VARCHAR(255) NOT NULL,
     price_per_night DECIMAL(19, 2) NOT NULL,
     max_guests INT NOT NULL,
     bedrooms INT NOT NULL,
     bathrooms INT NOT NULL,
-    rating INT NOT NULL,
     description VARCHAR(1000),
     image_url VARCHAR(1000) NOT NULL,
-    active BOOLEAN NOT NULL
+    active BOOLEAN NOT NULL,
+    CONSTRAINT fk_rooms_homestay FOREIGN KEY (homestay_id) REFERENCES homestays (id)
 );
 
 CREATE TABLE bookings (

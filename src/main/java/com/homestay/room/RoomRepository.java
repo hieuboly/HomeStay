@@ -1,49 +1,31 @@
 package com.homestay.room;
 
-import com.homestay.booking.BookingStatus;
 import jakarta.persistence.LockModeType;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
-import org.springframework.stereotype.Repository;
 
-import java.time.LocalDate;
-import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
-@Repository
-public interface RoomRepository extends JpaRepository<Room, Long> {
-    List<Room> findTop4ByActiveTrueOrderByRatingDescIdAsc();
+interface RoomRepository extends JpaRepository<Room, Long> {
+    @EntityGraph(attributePaths = "homestay")
+    List<Room> findAllByOrderByHomestay_IdAscIdAsc();
 
+    @EntityGraph(attributePaths = "homestay")
     Optional<Room> findByIdAndActiveTrue(Long id);
 
-    @Query("""
-        select room from Room room
-        where room.active = true
-          and lower(room.city) like lower(concat('%', :city, '%'))
-          and room.maxGuests >= :guests
-        order by room.id
-        """)
-    List<Room> search(@Param("city") String city, @Param("guests") int guests);
+    List<Room> findByHomestay_IdAndActiveTrueOrderByPricePerNightAsc(Long homestayId);
 
     @Query("""
-        select room from Room room
+        select room from Room room join fetch room.homestay homestay
         where room.active = true
-          and lower(room.city) like lower(concat('%', :city, '%'))
-          and room.maxGuests >= :guests
-          and not exists (
-              select booking.id from Booking booking
-              where booking.room = room
-                and booking.status in :occupying
-                and booking.checkInDate < :checkOut
-                and booking.checkOutDate > :checkIn)
-        order by room.id
+          and lower(homestay.city) like lower(concat('%', :city, '%'))
+        order by homestay.rating desc, homestay.id, room.pricePerNight
         """)
-    List<Room> searchAvailable(@Param("city") String city, @Param("guests") int guests,
-                               @Param("checkIn") LocalDate checkIn, @Param("checkOut") LocalDate checkOut,
-                               @Param("occupying") Collection<BookingStatus> occupying);
+    List<Room> findActiveByCity(@Param("city") String city);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select room from Room room where room.id = :id")

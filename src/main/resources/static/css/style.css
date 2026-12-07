@@ -633,6 +633,7 @@ nav a, .link-btn {
 }
 
 .field-group input,
+.field-group select,
 .field-group textarea {
     border: 1px solid var(--line);
     border-radius: 12px;
@@ -839,4 +840,8 @@ th {
     display: flex;
     align-items: center;
     gap: 8px;
+}
+
+.room-footer a {
+    white-space: nowrap;
 }

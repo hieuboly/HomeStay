@@ -7,7 +7,7 @@ import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 
 /** Booking rules isolated from HTTP, Spring, and persistence concerns. */
-public class BookingPolicy {
+class BookingPolicy {
 
     public void validate(LocalDate today, Integer maxGuests,
                          LocalDate checkInDate, LocalDate checkOutDate, Integer guestCount) {

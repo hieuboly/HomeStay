@@ -22,11 +22,12 @@ public class Room {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false)
-    private String title;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "homestay_id", nullable = false)
+    private Homestay homestay;
 
     @Column(nullable = false)
-    private String city;
+    private String title;
 
     @Column(nullable = false)
     private BigDecimal pricePerNight;
@@ -39,9 +40,6 @@ public class Room {
 
     @Column(nullable = false)
     private Integer bathrooms;
-
-    @Column(nullable = false)
-    private Integer rating;
 
     @Column(length = 1000)
     private String description;

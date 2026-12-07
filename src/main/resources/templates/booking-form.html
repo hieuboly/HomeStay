@@ -13,7 +13,7 @@
         <div class="booking-summary card-panel">
             <img th:src="${room.imageUrl}" th:alt="${room.title}">
             <div class="card-body">
-                <span class="eyebrow" th:text="${room.city}">Đà Lạt</span>
+                <span class="eyebrow" th:text="${room.homestay.name + ' - ' + room.homestay.city}">Đà Lạt</span>
                 <h2 th:text="${room.title}">Villa Sunset View</h2>
                 <p th:text="${room.description}">Mô tả</p>
                 <div class="detail-price">

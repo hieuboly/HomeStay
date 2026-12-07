@@ -7,6 +7,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+/** Một cơ sở lưu trú, gồm một hoặc nhiều phòng cho thuê riêng. */
 @Entity
 @Table(name = "homestays")
 @Getter
@@ -26,6 +27,15 @@ public class Homestay {
     @Column(nullable = false)
     private String city;
 
+    @Column(nullable = false)
+    private String address;
+
+    @Column(nullable = false)
+    private Integer rating;
+
     @Column(length = 1000)
     private String description;
+
+    @Column(nullable = false, length = 1000)
+    private String imageUrl;
 }

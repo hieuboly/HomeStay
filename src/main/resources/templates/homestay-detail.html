@@ -1,21 +1,34 @@
 <!DOCTYPE html>
-<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Danh sách phòng - StayNest</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${homestay.name} + ' - StayNest'">Homestay</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
 <div th:replace="~{fragments/header :: siteHeader}"></div>
 
-<main class="page-shell">
-    <section class="container section-pad">
-        <div class="section-heading">
-            <span class="eyebrow">Tất cả phòng</span>
-            <h2>Khám phá lựa chọn homestay phù hợp với bạn</h2>
+<main class="container page-shell">
+    <div class="detail-layout">
+        <div class="detail-image-wrap">
+            <img th:src="${homestay.imageUrl}" th:alt="${homestay.name}">
         </div>
-        <form class="search-box room-search" th:action="@{/rooms}" th:object="${search}" method="get">
-            <div class="field"><label for="city">Địa điểm</label><input type="text" th:field="*{city}"></div>
+        <div class="detail-content">
+            <span class="eyebrow" th:text="${homestay.city}">Đà Lạt</span>
+            <h1 th:text="${homestay.name}">Villa Sunset View</h1>
+            <div class="stars large-stars" th:text="${#strings.repeat('★', homestay.rating)}">★★★★★</div>
+            <p th:text="${homestay.address + ', ' + homestay.city}">Địa chỉ</p>
+            <p class="detail-description" th:text="${homestay.description}">Mô tả</p>
+        </div>
+    </div>
+
+    <section class="section-pad">
+        <div class="section-heading">
+            <span class="eyebrow">Phòng</span>
+            <h2>Chọn phòng của bạn</h2>
+        </div>
+        <form class="search-box room-search" th:action="@{/homestays/{id}(id=${homestay.id})}" th:object="${search}" method="get">
             <div class="field"><label for="checkInDate">Ngày đến</label><input type="date" th:field="*{checkInDate}"></div>
             <div class="field"><label for="checkOutDate">Ngày đi</label><input type="date" th:field="*{checkOutDate}"></div>
             <div class="field"><label for="guestCount">Khách</label><input type="number" th:field="*{guestCount}" min="1"></div>
@@ -23,18 +36,14 @@
         </form>
         <div th:if="${errorMessage}" class="message error-message" th:text="${errorMessage}">Lỗi</div>
         <div class="empty-state card-panel" th:if="${errorMessage == null and rooms.isEmpty()}">
-            <p>Không có phòng phù hợp.</p>
-            <a class="secondary-btn" th:href="@{/rooms}">Xem tất cả phòng</a>
+            <p>Homestay này không còn phòng phù hợp.</p>
+            <a class="secondary-btn" th:href="@{/homestays}">Xem homestay khác</a>
         </div>
-        <div class="room-grid room-grid-wide">
+        <div class="room-grid">
             <article class="room-card" th:each="room : ${rooms}">
                 <img th:src="${room.imageUrl}" th:alt="${room.title}">
                 <div class="room-card-body">
-                    <div class="room-topline">
-                        <span th:text="${room.city}">Đà Lạt</span>
-                        <span class="stars">★ <span th:text="${room.rating}">5</span></span>
-                    </div>
-                    <h3 th:text="${room.title}">Villa Sunset View</h3>
+                    <h3 th:text="${room.title}">Phòng đôi</h3>
                     <p th:text="${room.description}">Mô tả</p>
                     <div class="room-meta">
                         <span th:text="${room.maxGuests + ' khách'}">4 khách</span>
@@ -43,10 +52,11 @@
                     </div>
                     <div class="room-footer">
                         <div>
-                            <strong th:text="${#numbers.formatDecimal(room.pricePerNight, 0, 'COMMA', 0, 'POINT') + 'đ'}">1.200.000đ</strong>
+                            <strong th:text="${#numbers.formatDecimal(room.pricePerNight, 0, 'COMMA', 0, 'POINT') + 'đ'}">700.000đ</strong>
                             <span>/đêm</span>
                         </div>
-                        <a th:href="@{/rooms/{id}(id=${room.id})}">Xem chi tiết</a>
+                        <a th:href="@{/rooms/{id}(id=${room.id})}">Chi tiết</a>
+                        <a th:href="@{/booking/{id}(id=${room.id})} + ${search.stayQuery}">Đặt phòng</a>
                     </div>
                 </div>
             </article>

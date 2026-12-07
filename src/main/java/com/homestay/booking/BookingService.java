@@ -4,8 +4,8 @@ import com.homestay.room.Room;
 import com.homestay.account.User;
 import com.homestay.shared.BusinessException;
 import com.homestay.shared.NotFoundException;
-import com.homestay.room.RoomRepository;
-import com.homestay.account.UserRepository;
+import com.homestay.room.RoomService;
+import com.homestay.account.AccountService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -26,18 +26,18 @@ public class BookingService {
     private static final int PAGE_SIZE = 20;
 
     private final BookingRepository bookingRepository;
-    private final RoomRepository roomRepository;
-    private final UserRepository userRepository;
+    private final RoomService roomService;
+    private final AccountService accountService;
     private final Clock clock;
     private final Duration pendingHold;
     private final BookingPolicy bookingPolicy = new BookingPolicy();
 
-    public BookingService(BookingRepository bookingRepository, RoomRepository roomRepository,
-                          UserRepository userRepository, Clock clock,
+    public BookingService(BookingRepository bookingRepository, RoomService roomService,
+                          AccountService accountService, Clock clock,
                           @Value("${app.booking.pending-hold:24h}") Duration pendingHold) {
         this.bookingRepository = bookingRepository;
-        this.roomRepository = roomRepository;
-        this.userRepository = userRepository;
+        this.roomService = roomService;
+        this.accountService = accountService;
         this.clock = clock;
         this.pendingHold = pendingHold;
     }
@@ -45,10 +45,8 @@ public class BookingService {
     @Transactional
     public Booking createBooking(Long roomId, String username, BookingRequest request) {
         // Phải khóa phòng trước mọi truy vấn khác để hai lượt đặt cùng phòng chạy lần lượt.
-        Room room = roomRepository.findByIdForUpdate(roomId).filter(Room::isActive)
-            .orElseThrow(() -> new BusinessException("Phòng hiện không khả dụng."));
-        User user = userRepository.findByUsername(username)
-            .orElseThrow(() -> new IllegalStateException("Authenticated user was not found"));
+        Room room = roomService.lockActiveRoom(roomId);
+        User user = accountService.getUser(username);
         LocalDate checkIn = request.getCheckInDate();
         LocalDate checkOut = request.getCheckOutDate();
         bookingPolicy.validate(LocalDate.now(clock), room.getMaxGuests(), checkIn, checkOut, request.getGuestCount());

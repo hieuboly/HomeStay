@@ -9,23 +9,22 @@ import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
-import org.springframework.stereotype.Repository;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
-@Repository
-public interface BookingRepository extends JpaRepository<Booking, Long> {
-    @EntityGraph(attributePaths = "room")
+interface BookingRepository extends JpaRepository<Booking, Long> {
+    @EntityGraph(attributePaths = "room.homestay")
     List<Booking> findByUser_UsernameOrderByCheckInDateDesc(String username);
 
-    @EntityGraph(attributePaths = "room")
+    @EntityGraph(attributePaths = "room.homestay")
     Page<Booking> findAllByOrderByIdDesc(Pageable pageable);
 
-    @EntityGraph(attributePaths = {"room", "user"})
+    @EntityGraph(attributePaths = {"room.homestay", "user"})
     Optional<Booking> findWithDetailsById(Long id);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
@@ -42,6 +41,15 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
     boolean existsOverlapping(@Param("roomId") Long roomId,
                               @Param("checkIn") LocalDate checkIn, @Param("checkOut") LocalDate checkOut,
                               @Param("occupying") Collection<BookingStatus> occupying);
+
+    @Query("""
+        select distinct booking.room.id from Booking booking
+        where booking.status in :occupying
+          and booking.checkInDate < :checkOut
+          and booking.checkOutDate > :checkIn
+        """)
+    Set<Long> findOccupiedRoomIds(@Param("checkIn") LocalDate checkIn, @Param("checkOut") LocalDate checkOut,
+                                  @Param("occupying") Collection<BookingStatus> occupying);
 
     @Modifying
     @Query("""

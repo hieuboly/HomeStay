@@ -1,48 +1,27 @@
 package com.homestay.room;
 
-import com.homestay.booking.BookingStatus;
 import com.homestay.shared.BusinessException;
 import com.homestay.shared.NotFoundException;
-import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDate;
 import java.util.List;
 
 @Service
 public class RoomService {
 
     private final RoomRepository roomRepository;
+    private final HomestayService homestayService;
 
-    public RoomService(RoomRepository roomRepository) {
+    public RoomService(RoomRepository roomRepository, HomestayService homestayService) {
         this.roomRepository = roomRepository;
-    }
-
-    public List<Room> getFeaturedRooms() {
-        return roomRepository.findTop4ByActiveTrueOrderByRatingDescIdAsc();
+        this.homestayService = homestayService;
     }
 
     /** Gồm cả phòng đang ẩn, dành cho trang quản trị. */
     public List<Room> getAllRooms() {
-        return roomRepository.findAll(Sort.by("id"));
-    }
-
-    public List<Room> search(RoomSearchRequest request) {
-        String city = request.getCity() == null ? "" : request.getCity().trim();
-        int guests = request.getGuestCount() == null ? 1 : request.getGuestCount();
-        LocalDate checkIn = request.getCheckInDate();
-        LocalDate checkOut = request.getCheckOutDate();
-        if (checkIn == null && checkOut == null) {
-            return roomRepository.search(city, guests);
-        }
-        if (checkIn == null || checkOut == null) {
-            throw new BusinessException("Vui lòng chọn cả ngày đến và ngày đi.");
-        }
-        if (!checkOut.isAfter(checkIn)) {
-            throw new BusinessException("Ngày đi phải sau ngày đến.");
-        }
-        return roomRepository.searchAvailable(city, guests, checkIn, checkOut, BookingStatus.OCCUPYING);
+        return roomRepository.findAllByOrderByHomestay_IdAscIdAsc();
     }
 
     public Room getActiveRoom(Long id) {
@@ -50,16 +29,22 @@ public class RoomService {
             .orElseThrow(() -> new NotFoundException("Không tìm thấy phòng."));
     }
 
+    /** Khóa phòng đến hết transaction của nơi gọi, để các lượt đặt cùng phòng chạy lần lượt. */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public Room lockActiveRoom(Long id) {
+        return roomRepository.findByIdForUpdate(id).filter(Room::isActive)
+            .orElseThrow(() -> new BusinessException("Phòng hiện không khả dụng."));
+    }
+
     @Transactional
     public Room create(RoomRequest request) {
         return roomRepository.save(Room.builder()
+            .homestay(homestayService.getHomestay(request.getHomestayId()))
             .title(request.getTitle())
-            .city(request.getCity())
             .pricePerNight(request.getPricePerNight())
             .maxGuests(request.getMaxGuests())
             .bedrooms(request.getBedrooms())
             .bathrooms(request.getBathrooms())
-            .rating(request.getRating())
             .description(request.getDescription())
             .imageUrl(request.getImageUrl())
             .build());

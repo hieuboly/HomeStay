@@ -1,8 +1,9 @@
 package com.homestay.web;
 
+import com.homestay.room.HomestayService;
 import com.homestay.room.Room;
-import com.homestay.booking.BookingRepository;
-import com.homestay.room.RoomRepository;
+import com.homestay.room.RoomService;
+import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -32,38 +33,47 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @Transactional
 class WebFlowTest {
     @Autowired MockMvc mvc;
-    @Autowired RoomRepository rooms;
-    @Autowired BookingRepository bookings;
+    @Autowired HomestayService homestays;
+    @Autowired RoomService rooms;
+    @Autowired EntityManager entityManager;
 
     @Test
     void searchFiltersByCityAndReportsBadInput() throws Exception {
         mvc.perform(get("/")).andExpect(status().isOk());
-        mvc.perform(get("/rooms").param("city", "đà lạt").param("checkInDate", "").param("guestCount", "2"))
+        mvc.perform(get("/homestays").param("city", "đà lạt").param("checkInDate", "").param("guestCount", "2"))
             .andExpect(status().isOk())
             .andExpect(content().string(containsString("Villa Sunset View")))
             .andExpect(content().string(not(containsString("Garden Studio"))));
-        mvc.perform(get("/rooms").param("checkInDate", "2030-01-02"))
+        mvc.perform(get("/homestays").param("checkInDate", "2030-01-02").param("checkOutDate", "2030-01-03"))
+            .andExpect(content().string(containsString("?checkInDate=2030-01-02&amp;checkOutDate=2030-01-03\"")));
+        mvc.perform(get("/homestays").param("checkInDate", "2030-01-02"))
             .andExpect(status().isOk())
             .andExpect(content().string(containsString("Vui lòng chọn cả ngày đến và ngày đi.")));
-        mvc.perform(get("/rooms").param("guestCount", "abc"))
+        mvc.perform(get("/homestays").param("guestCount", "abc"))
             .andExpect(status().isOk())
             .andExpect(content().string(containsString("Thông tin tìm kiếm không hợp lệ.")));
     }
 
     @Test
     void missingAndHiddenRoomsAreNotFound() throws Exception {
-        Room room = rooms.findAll().getFirst();
+        Room room = rooms.getAllRooms().getFirst();
+        String homestayUrl = "/homestays/" + room.getHomestay().getId();
         mvc.perform(get("/rooms/" + room.getId())).andExpect(status().isOk());
+        mvc.perform(get(homestayUrl)).andExpect(status().isOk())
+            .andExpect(content().string(containsString("/booking/" + room.getId())));
         mvc.perform(post("/admin/rooms/{id}/active", room.getId()).param("active", "false")
             .with(user("admin").roles("ADMIN")).with(csrf())).andExpect(redirectedUrl("/admin"));
-        rooms.flush();
+        entityManager.flush();
         mvc.perform(get("/rooms/" + room.getId())).andExpect(status().isNotFound());
+        mvc.perform(get(homestayUrl)).andExpect(status().isOk())
+            .andExpect(content().string(not(containsString("/booking/" + room.getId() + "\""))));
         mvc.perform(get("/rooms/999999")).andExpect(status().isNotFound());
+        mvc.perform(get("/homestays/999999")).andExpect(status().isNotFound());
     }
 
     @Test
     void guestReturnsToBookingPageAfterLoginThenBooksAndCancels() throws Exception {
-        Long roomId = rooms.findAll().getFirst().getId();
+        Long roomId = rooms.getAllRooms().getFirst().getId();
         mvc.perform(post("/register").with(csrf()).param("username", " guest1 ")
                 .param("email", "guest1@test.vn").param("password", "password1"))
             .andExpect(redirectedUrl("/login?registered"));
@@ -74,6 +84,10 @@ class WebFlowTest {
             .andExpect(redirectedUrlPattern("**/booking/" + roomId + "*")).andReturn().getRequest().getSession();
 
         LocalDate checkIn = LocalDate.now().plusDays(5);
+        // Ngày chọn ở trang tìm kiếm được điền sẵn vào form.
+        mvc.perform(get("/booking/" + roomId).session(session).param("checkInDate", checkIn.toString()))
+            .andExpect(status().isOk())
+            .andExpect(content().string(containsString("value=\"" + checkIn + "\"")));
         // Số khách sai: form hiện lại và vẫn giữ ngày đã chọn.
         mvc.perform(post("/booking/" + roomId).session(session).with(csrf())
                 .param("checkInDate", checkIn.toString()).param("checkOutDate", checkIn.plusDays(1).toString())
@@ -95,19 +109,28 @@ class WebFlowTest {
             .andExpect(content().string(containsString("/admin/bookings/" + id + "/confirm")));
         mvc.perform(post("/bookings/" + id + "/cancel").session(session).with(csrf()))
             .andExpect(redirectedUrl("/profile"));
-        bookings.flush();
+        entityManager.flush();
         mvc.perform(get("/profile").session(session))
             .andExpect(content().string(containsString("Đã hủy")));
     }
 
     @Test
-    void onlyAdminsManageRoomsAndLongImageUrlsAreStored() throws Exception {
+    void onlyAdminsManageHomestaysAndLongImageUrlsAreStored() throws Exception {
         String url = "https://example.com/" + "a".repeat(900);
-        var create = post("/admin/rooms").with(csrf()).param("title", "Long URL").param("city", "Huế")
+        var admin = user("admin").roles("ADMIN");
+        mvc.perform(post("/admin/homestays").with(csrf()).with(admin).param("name", "Nhà Huế").param("city", "Huế")
+                .param("address", "1 Lê Lợi").param("rating", "5").param("imageUrl", url))
+            .andExpect(redirectedUrl("/admin"));
+        Long homestayId = homestays.getAll().getLast().getId();
+        var create = post("/admin/rooms").with(csrf()).param("title", "Long URL")
+            .param("homestayId", homestayId.toString())
             .param("pricePerNight", "1000").param("maxGuests", "1").param("bedrooms", "1")
-            .param("bathrooms", "1").param("rating", "5").param("imageUrl", url);
+            .param("bathrooms", "1").param("imageUrl", url);
+        mvc.perform(post("/admin/rooms").with(csrf()).with(admin).param("title", "Thiếu homestay"))
+            .andExpect(status().isOk())
+            .andExpect(content().string(containsString("error-message")));
         mvc.perform(get("/admin").with(user("guest"))).andExpect(status().isForbidden());
-        mvc.perform(create.with(user("admin").roles("ADMIN"))).andExpect(redirectedUrl("/admin"));
-        assertThat(rooms.findAll()).anyMatch(room -> url.equals(room.getImageUrl()) && room.isActive());
+        mvc.perform(create.with(admin)).andExpect(redirectedUrl("/admin"));
+        assertThat(rooms.getAllRooms()).anyMatch(room -> url.equals(room.getImageUrl()) && room.isActive());
     }
 }

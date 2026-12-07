@@ -14,9 +14,9 @@
             <img th:src="${room.imageUrl}" th:alt="${room.title}">
         </div>
         <div class="detail-content">
-            <span class="eyebrow" th:text="${room.city}">Đà Lạt</span>
+            <span class="eyebrow" th:text="${room.homestay.name + ' - ' + room.homestay.city}">Đà Lạt</span>
             <h1 th:text="${room.title}">Villa Sunset View</h1>
-            <div class="stars large-stars" th:text="${#strings.repeat('★', room.rating)}">★★★★★</div>
+            <div class="stars large-stars" th:text="${#strings.repeat('★', room.homestay.rating)}">★★★★★</div>
             <p class="detail-description" th:text="${room.description}">Mô tả</p>
             <div class="room-meta detail-meta">
                 <span th:text="${room.maxGuests + ' khách'}">4 khách</span>
@@ -29,7 +29,7 @@
             </div>
             <div class="detail-actions">
                 <a class="primary-btn" th:href="@{/booking/{id}(id=${room.id})}">Đặt phòng ngay</a>
-                <a class="secondary-btn" href="/rooms">Xem tất cả phòng</a>
+                <a class="secondary-btn" th:href="@{/homestays/{id}(id=${room.homestay.id})}">Xem phòng khác</a>
             </div>
         </div>
     </div>
