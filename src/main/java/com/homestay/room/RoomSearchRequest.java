@@ -1,0 +1,23 @@
+package com.homestay.room;
+
+import org.springframework.format.annotation.DateTimeFormat;
+
+import java.time.LocalDate;
+
+public class RoomSearchRequest {
+    private String city;
+    @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+    private LocalDate checkInDate;
+    @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+    private LocalDate checkOutDate;
+    private Integer guestCount;
+
+    public String getCity() { return city; }
+    public void setCity(String value) { this.city = value; }
+    public LocalDate getCheckInDate() { return checkInDate; }
+    public void setCheckInDate(LocalDate value) { this.checkInDate = value; }
+    public LocalDate getCheckOutDate() { return checkOutDate; }
+    public void setCheckOutDate(LocalDate value) { this.checkOutDate = value; }
+    public Integer getGuestCount() { return guestCount; }
+    public void setGuestCount(Integer value) { this.guestCount = value; }
+}
