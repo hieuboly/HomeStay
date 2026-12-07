@@ -87,6 +87,40 @@
         </div>
     </section>
 
+    <section class="admin-list" th:if="${!refunds.isEmpty()}">
+        <div class="section-heading">
+            <span class="eyebrow">Thanh toán</span>
+            <h2>Cần hoàn tiền</h2>
+        </div>
+        <div class="table-wrap card-panel">
+            <p>Hoàn tiền trên trang quản lý của cổng thanh toán, sau đó đánh dấu tại đây.</p>
+            <table>
+                <thead>
+                <tr>
+                    <th>Booking</th>
+                    <th>Cổng</th>
+                    <th>Mã giao dịch</th>
+                    <th>Số tiền</th>
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="refund : ${refunds}">
+                    <td th:text="${refund.bookingId}">1</td>
+                    <td th:text="${refund.gateway}">vnpay</td>
+                    <td th:text="${refund.gatewayTransactionNo}">123</td>
+                    <td th:text="${#numbers.formatDecimal(refund.amount, 0, 'COMMA', 0, 'POINT') + 'đ'}">0đ</td>
+                    <td>
+                        <form method="post" th:action="@{/admin/payments/{id}/refunded(id=${refund.id})}">
+                            <button type="submit" class="secondary-btn">Đã hoàn tiền</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
     <section class="admin-list" id="bookings">
         <div class="section-heading">
             <span class="eyebrow">Booking</span>
@@ -112,7 +146,7 @@
                     <td th:text="${booking.room.homestay.name + ' - ' + booking.room.title}">Phòng</td>
                     <td th:text="${booking.checkInDate + ' → ' + booking.checkOutDate}">Ngày</td>
                     <td th:text="${#numbers.formatDecimal(booking.totalPrice, 0, 'COMMA', 0, 'POINT') + 'đ'}">0đ</td>
-                    <td th:text="${booking.status.label}">Chờ xác nhận</td>
+                    <td th:text="${booking.status.label + (booking.paid ? ' (đã thanh toán)' : '')}">Chờ xác nhận</td>
                     <td class="row-actions">
                         <form th:if="${booking.status.name() == 'PENDING'}" method="post"
                               th:action="@{/admin/bookings/{id}/confirm(id=${booking.id})}">

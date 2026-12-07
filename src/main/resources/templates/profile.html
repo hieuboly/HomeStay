@@ -46,8 +46,10 @@
                     <td th:text="${booking.checkInDate}">2026-10-10</td>
                     <td th:text="${booking.checkOutDate}">2026-10-12</td>
                     <td th:text="${#numbers.formatDecimal(booking.totalPrice, 0, 'COMMA', 0, 'POINT') + 'đ'}">0đ</td>
-                    <td th:text="${booking.status.label}">Chờ xác nhận</td>
-                    <td>
+                    <td th:text="${booking.status.label + (booking.paid ? ' (đã thanh toán)' : '')}">Chờ xác nhận</td>
+                    <td class="row-actions">
+                        <a class="link-btn" th:href="@{/booking/success/{id}(id=${booking.id})}"
+                           th:text="${booking.payable ? 'Thanh toán' : 'Chi tiết'}">Chi tiết</a>
                         <form th:if="${booking.isCancellableByGuest(today)}" method="post"
                               th:action="@{/bookings/{id}/cancel(id=${booking.id})}"
                               onsubmit="return confirm('Bạn chắc chắn muốn hủy đặt phòng này?')">

@@ -57,6 +57,8 @@ public class Booking {
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
+    private LocalDateTime paidAt;
+
     @Column(nullable = false)
     private String customerName;
 
@@ -71,6 +73,18 @@ public class Booking {
             throw new BusinessException("Chỉ có thể xác nhận đặt phòng đang chờ.");
         }
         status = BookingStatus.CONFIRMED;
+    }
+
+    public void expire() {
+        status = BookingStatus.EXPIRED;
+    }
+
+    public boolean isPaid() {
+        return paidAt != null;
+    }
+
+    public boolean isPayable() {
+        return status.isOccupying() && !isPaid();
     }
 
     public void cancel() {

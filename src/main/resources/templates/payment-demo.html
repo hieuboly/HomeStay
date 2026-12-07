@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Thanh toán giả lập - StayNest</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<main class="container page-shell">
+    <div class="success-card card-panel">
+        <h1>Thanh toán giả lập</h1>
+        <p>Trang này chỉ để demo, không thu tiền thật.</p>
+        <div class="success-details">
+            <p><strong>Đặt phòng:</strong> <span th:text="${'#' + payment.bookingId}">#1</span></p>
+            <p><strong>Số tiền:</strong> <span th:text="${#numbers.formatDecimal(payment.amount, 0, 'COMMA', 0, 'POINT') + 'đ'}">0đ</span></p>
+        </div>
+        <form class="row-actions pay-actions" method="post" th:action="@{/payments/demo/{ref}(ref=${payment.txnRef})}">
+            <button class="primary-btn" type="submit" name="success" value="true">Thanh toán thành công</button>
+            <button class="secondary-btn" type="submit" name="success" value="false">Thanh toán thất bại</button>
+        </form>
+    </div>
+</main>
+</body>
+</html>

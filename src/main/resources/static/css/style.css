@@ -845,3 +845,8 @@ th {
 .room-footer a {
     white-space: nowrap;
 }
+
+.pay-actions {
+    justify-content: center;
+    margin-bottom: 18px;
+}

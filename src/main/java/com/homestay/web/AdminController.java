@@ -1,5 +1,6 @@
 package com.homestay.web;
 
+import com.homestay.payment.PaymentService;
 import com.homestay.room.HomestayRequest;
 import com.homestay.room.HomestayService;
 import com.homestay.room.RoomRequest;
@@ -25,11 +26,14 @@ public class AdminController {
     private final HomestayService homestayService;
     private final RoomService roomService;
     private final BookingService bookingService;
+    private final PaymentService paymentService;
 
-    public AdminController(HomestayService homestayService, RoomService roomService, BookingService bookingService) {
+    public AdminController(HomestayService homestayService, RoomService roomService,
+                           BookingService bookingService, PaymentService paymentService) {
         this.homestayService = homestayService;
         this.roomService = roomService;
         this.bookingService = bookingService;
+        this.paymentService = paymentService;
     }
 
     @GetMapping
@@ -69,15 +73,20 @@ public class AdminController {
 
     @PostMapping("/bookings/{id}/confirm")
     public String confirmBooking(@PathVariable Long id, RedirectAttributes redirect) {
-        return changeBooking(() -> bookingService.confirm(id), redirect);
+        return runOrShowError(() -> bookingService.confirm(id), redirect);
     }
 
     @PostMapping("/bookings/{id}/cancel")
     public String cancelBooking(@PathVariable Long id, RedirectAttributes redirect) {
-        return changeBooking(() -> bookingService.cancelByAdmin(id), redirect);
+        return runOrShowError(() -> bookingService.cancelByAdmin(id), redirect);
     }
 
-    private String changeBooking(Runnable action, RedirectAttributes redirect) {
+    @PostMapping("/payments/{id}/refunded")
+    public String markRefunded(@PathVariable Long id, RedirectAttributes redirect) {
+        return runOrShowError(() -> paymentService.markRefunded(id), redirect);
+    }
+
+    private String runOrShowError(Runnable action, RedirectAttributes redirect) {
         try {
             action.run();
         } catch (BusinessException ex) {
@@ -95,6 +104,7 @@ public class AdminController {
         }
         model.addAttribute("homestays", homestayService.getAll());
         model.addAttribute("rooms", roomService.getAllRooms());
+        model.addAttribute("refunds", paymentService.getRefundsRequired());
         model.addAttribute("bookings", bookingService.getBookings(page));
         return "admin";
     }

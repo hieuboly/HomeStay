@@ -6,7 +6,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
-import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -51,10 +50,10 @@ interface BookingRepository extends JpaRepository<Booking, Long> {
     Set<Long> findOccupiedRoomIds(@Param("checkIn") LocalDate checkIn, @Param("checkOut") LocalDate checkOut,
                                   @Param("occupying") Collection<BookingStatus> occupying);
 
-    @Modifying
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("""
-        update Booking booking set booking.status = com.homestay.booking.BookingStatus.EXPIRED
+        select booking from Booking booking
         where booking.status = com.homestay.booking.BookingStatus.PENDING and booking.createdAt < :cutoff
         """)
-    int expirePendingCreatedBefore(@Param("cutoff") LocalDateTime cutoff);
+    List<Booking> findStalePendingForUpdate(@Param("cutoff") LocalDateTime cutoff);
 }
