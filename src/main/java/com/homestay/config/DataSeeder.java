@@ -1,5 +1,6 @@
 package com.homestay.config;
 
+import com.homestay.domain.Role;
 import com.homestay.entity.Room;
 import com.homestay.entity.User;
 import com.homestay.repository.RoomRepository;
@@ -18,18 +19,21 @@ public class DataSeeder implements CommandLineRunner {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final String adminSeedPassword;
+    private final boolean seedRooms;
 
     public DataSeeder(RoomRepository roomRepository, UserRepository userRepository, PasswordEncoder passwordEncoder,
-                      @Value("${app.seed.admin-password:}") String adminSeedPassword) {
+                      @Value("${app.seed.admin-password:}") String adminSeedPassword,
+                      @Value("${app.seed.rooms:false}") boolean seedRooms) {
         this.roomRepository = roomRepository;
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.adminSeedPassword = adminSeedPassword;
+        this.seedRooms = seedRooms;
     }
 
     @Override
     public void run(String... args) {
-        if (roomRepository.count() == 0) {
+        if (seedRooms && roomRepository.count() == 0) {
             roomRepository.save(Room.builder()
                 .title("Villa Sunset View")
                 .city("Đà Lạt")
@@ -88,7 +92,7 @@ public class DataSeeder implements CommandLineRunner {
                 .username("admin")
                 .email("admin@staynest.vn")
                 .password(passwordEncoder.encode(adminSeedPassword))
-                .role("ADMIN")
+                .role(Role.ADMIN)
                 .build());
         }
     }

@@ -19,9 +19,9 @@ public class RegistrationRequest {
     private String password;
 
     public String getUsername() { return username; }
-    public void setUsername(String value) { this.username = value; }
+    public void setUsername(String value) { this.username = value == null ? null : value.trim(); }
     public String getEmail() { return email; }
-    public void setEmail(String value) { this.email = value; }
+    public void setEmail(String value) { this.email = value == null ? null : value.trim(); }
     public String getPassword() { return password; }
     public void setPassword(String value) { this.password = value; }
 }

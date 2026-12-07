@@ -1,17 +1,24 @@
 package com.homestay.entity;
 
+import com.homestay.domain.BookingStatus;
+import com.homestay.exception.BusinessException;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
-import lombok.Data;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "bookings")
-@Data
+@Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
@@ -26,7 +33,7 @@ public class Booking {
     private Room room;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "user_id")
+    @JoinColumn(name = "user_id", nullable = false)
     private User user;
 
     @Column(nullable = false)
@@ -41,8 +48,13 @@ public class Booking {
     @Column(nullable = false)
     private BigDecimal totalPrice;
 
-    @Column(nullable = false)
-    private String status;
+    @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.VARCHAR)
+    @Column(nullable = false, length = 20)
+    private BookingStatus status;
+
+    @Column(nullable = false, updatable = false)
+    private LocalDateTime createdAt;
 
     @Column(nullable = false)
     private String customerName;
@@ -52,4 +64,23 @@ public class Booking {
 
     @Column(length = 1000)
     private String notes;
+
+    public void confirm() {
+        if (status != BookingStatus.PENDING) {
+            throw new BusinessException("Chỉ có thể xác nhận đặt phòng đang chờ.");
+        }
+        status = BookingStatus.CONFIRMED;
+    }
+
+    public void cancel() {
+        if (!status.isOccupying()) {
+            throw new BusinessException("Đặt phòng này đã bị hủy hoặc hết hạn.");
+        }
+        status = BookingStatus.CANCELLED;
+    }
+
+    /** Khách chỉ được tự hủy trước ngày nhận phòng. */
+    public boolean isCancellableByGuest(LocalDate today) {
+        return status.isOccupying() && today.isBefore(checkInDate);
+    }
 }

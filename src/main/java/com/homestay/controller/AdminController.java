@@ -1,7 +1,7 @@
 package com.homestay.controller;
 
-import com.homestay.entity.Room;
 import com.homestay.dto.RoomRequest;
+import com.homestay.exception.BusinessException;
 import com.homestay.service.BookingService;
 import com.homestay.service.RoomService;
 import jakarta.validation.Valid;
@@ -9,9 +9,12 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
 @RequestMapping("/admin")
@@ -26,11 +29,9 @@ public class AdminController {
     }
 
     @GetMapping
-    public String adminDashboard(Model model) {
+    public String adminDashboard(@RequestParam(defaultValue = "0") int page, Model model) {
         model.addAttribute("roomRequest", new RoomRequest());
-        model.addAttribute("rooms", roomService.getAllRooms());
-        model.addAttribute("bookings", bookingService.getAllBookings());
-        return "admin";
+        return dashboard(page, model);
     }
 
     @PostMapping("/rooms")
@@ -39,24 +40,40 @@ public class AdminController {
                              Model model) {
         if (bindingResult.hasErrors()) {
             model.addAttribute("errorMessage", bindingResult.getAllErrors().getFirst().getDefaultMessage());
-            model.addAttribute("rooms", roomService.getAllRooms());
-            model.addAttribute("bookings", bookingService.getAllBookings());
-            return "admin";
+            return dashboard(0, model);
         }
-        Room room = Room.builder()
-            .title(request.getTitle())
-            .city(request.getCity())
-            .pricePerNight(request.getPricePerNight())
-            .maxGuests(request.getMaxGuests())
-            .bedrooms(request.getBedrooms())
-            .bathrooms(request.getBathrooms())
-            .rating(request.getRating())
-            .description(request.getDescription())
-            .imageUrl(request.getImageUrl())
-            .active(true)
-            .build();
-
-        roomService.save(room);
+        roomService.create(request);
         return "redirect:/admin";
+    }
+
+    @PostMapping("/rooms/{id}/active")
+    public String setRoomActive(@PathVariable Long id, @RequestParam boolean active) {
+        roomService.setActive(id, active);
+        return "redirect:/admin";
+    }
+
+    @PostMapping("/bookings/{id}/confirm")
+    public String confirmBooking(@PathVariable Long id, RedirectAttributes redirect) {
+        return changeBooking(() -> bookingService.confirm(id), redirect);
+    }
+
+    @PostMapping("/bookings/{id}/cancel")
+    public String cancelBooking(@PathVariable Long id, RedirectAttributes redirect) {
+        return changeBooking(() -> bookingService.cancelByAdmin(id), redirect);
+    }
+
+    private String changeBooking(Runnable action, RedirectAttributes redirect) {
+        try {
+            action.run();
+        } catch (BusinessException ex) {
+            redirect.addFlashAttribute("errorMessage", ex.getMessage());
+        }
+        return "redirect:/admin";
+    }
+
+    private String dashboard(int page, Model model) {
+        model.addAttribute("rooms", roomService.getAllRooms());
+        model.addAttribute("bookings", bookingService.getBookings(page));
+        return "admin";
     }
 }

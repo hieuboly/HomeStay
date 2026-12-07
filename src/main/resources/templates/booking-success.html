@@ -17,6 +17,7 @@
         <div class="success-icon">✓</div>
         <h1>Đặt phòng thành công</h1>
         <p>Chúng tôi đã ghi nhận yêu cầu đặt phòng của bạn.</p>
+        <p>Trạng thái: <strong th:text="${booking.status.label}">Chờ xác nhận</strong></p>
         <div class="success-details">
             <p><strong>Mã đặt phòng:</strong> <span th:text="${booking.id}">#001</span></p>
             <p><strong>Phòng:</strong> <span th:text="${booking.room.title}">Villa</span></p>

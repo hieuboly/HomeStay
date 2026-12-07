@@ -13,6 +13,8 @@
 
         <div th:if="${param.registered}" class="message success-message">Đăng ký thành công! Hãy đăng nhập.</div>
 
+        <div th:if="${param.error}" class="message error-message">Tên đăng nhập hoặc mật khẩu không đúng.</div>
+
         <form th:action="@{/login}" method="post">
             <div class="field-group">
                 <label for="username">Tên đăng nhập</label>

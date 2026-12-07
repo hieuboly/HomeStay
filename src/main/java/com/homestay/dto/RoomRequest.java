@@ -1,6 +1,7 @@
 package com.homestay.dto;
 
 import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -17,6 +18,7 @@ public class RoomRequest {
     private String city;
     @NotNull(message = "Vui lòng nhập giá mỗi đêm.")
     @DecimalMin(value = "0.01", message = "Giá mỗi đêm phải lớn hơn 0.")
+    @Digits(integer = 10, fraction = 2, message = "Giá mỗi đêm không hợp lệ.")
     private BigDecimal pricePerNight;
     @NotNull(message = "Vui lòng nhập sức chứa.")
     @Min(value = 1, message = "Sức chứa tối thiểu là 1 khách.")

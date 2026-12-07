@@ -1,11 +1,17 @@
 package com.homestay.service;
 
+import com.homestay.domain.BookingStatus;
+import com.homestay.dto.RoomRequest;
+import com.homestay.dto.RoomSearchRequest;
 import com.homestay.entity.Room;
+import com.homestay.exception.BusinessException;
+import com.homestay.exception.NotFoundException;
 import com.homestay.repository.RoomRepository;
-import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
-import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 
 @Service
@@ -18,72 +24,55 @@ public class RoomService {
     }
 
     public List<Room> getFeaturedRooms() {
-        List<Room> rooms = roomRepository.findByActiveTrue();
-        if (!rooms.isEmpty()) {
-            return rooms.stream().limit(4).toList();
-        }
-
-        return List.of(
-            Room.builder()
-                .title("Villa Sunset View")
-                .city("Đà Lạt")
-                .pricePerNight(new BigDecimal("1200000"))
-                .maxGuests(4)
-                .bedrooms(2)
-                .bathrooms(2)
-                .rating(5)
-                .description("Homestay view sông với phong cách hiện đại, thoáng mát, lý tưởng cho du lịch gia đình.")
-                .imageUrl("https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=900&q=80")
-                .active(true)
-                .build(),
-            Room.builder()
-                .title("Cozy Pine House")
-                .city("Nha Trang")
-                .pricePerNight(new BigDecimal("950000"))
-                .maxGuests(3)
-                .bedrooms(1)
-                .bathrooms(1)
-                .rating(4)
-                .description("Căn nhà nhỏ ấm cúng gần biển, thích hợp cho cặp đôi hoặc gia đình nhỏ.")
-                .imageUrl("https://images.unsplash.com/photo-1494526585095-c41746248156?auto=format&fit=crop&w=900&q=80")
-                .active(true)
-                .build(),
-            Room.builder()
-                .title("Mountain Retreat")
-                .city("Sapa")
-                .pricePerNight(new BigDecimal("1400000"))
-                .maxGuests(2)
-                .bedrooms(1)
-                .bathrooms(1)
-                .rating(5)
-                .description("Không gian yên bình giữa núi rừng, mang cảm giác thư thái hoàn toàn.")
-                .imageUrl("https://images.unsplash.com/photo-1445019980597-93fa8acb246c?auto=format&fit=crop&w=900&q=80")
-                .active(true)
-                .build(),
-            Room.builder()
-                .title("Garden Studio")
-                .city("Hội An")
-                .pricePerNight(new BigDecimal("850000"))
-                .maxGuests(2)
-                .bedrooms(1)
-                .bathrooms(1)
-                .rating(4)
-                .description("Phòng studio xanh mát, gần phố cổ, rất phù hợp cho kỳ nghỉ ngắn.")
-                .imageUrl("https://images.unsplash.com/photo-1484154218962-a197022b5858?auto=format&fit=crop&w=900&q=80")
-                .active(true)
-                .build()
-        );
+        return roomRepository.findTop4ByActiveTrueOrderByRatingDescIdAsc();
     }
 
+    /** Gồm cả phòng đang ẩn, dành cho trang quản trị. */
     public List<Room> getAllRooms() {
-        return roomRepository.findByActiveTrue();
+        return roomRepository.findAll(Sort.by("id"));
     }
 
-    public Room getRoomById(Long id) {
-        return roomRepository.findById(id).orElseThrow(() -> new RuntimeException("Room not found"));
+    public List<Room> search(RoomSearchRequest request) {
+        String city = request.getCity() == null ? "" : request.getCity().trim();
+        int guests = request.getGuestCount() == null ? 1 : request.getGuestCount();
+        LocalDate checkIn = request.getCheckInDate();
+        LocalDate checkOut = request.getCheckOutDate();
+        if (checkIn == null && checkOut == null) {
+            return roomRepository.search(city, guests);
+        }
+        if (checkIn == null || checkOut == null) {
+            throw new BusinessException("Vui lòng chọn cả ngày đến và ngày đi.");
+        }
+        if (!checkOut.isAfter(checkIn)) {
+            throw new BusinessException("Ngày đi phải sau ngày đến.");
+        }
+        return roomRepository.searchAvailable(city, guests, checkIn, checkOut, BookingStatus.OCCUPYING);
     }
 
-    public Room save(Room room) {
-        return roomRepository.save(room);
+    public Room getActiveRoom(Long id) {
+        return roomRepository.findByIdAndActiveTrue(id)
+            .orElseThrow(() -> new NotFoundException("Không tìm thấy phòng."));
+    }
+
+    @Transactional
+    public Room create(RoomRequest request) {
+        return roomRepository.save(Room.builder()
+            .title(request.getTitle())
+            .city(request.getCity())
+            .pricePerNight(request.getPricePerNight())
+            .maxGuests(request.getMaxGuests())
+            .bedrooms(request.getBedrooms())
+            .bathrooms(request.getBathrooms())
+            .rating(request.getRating())
+            .description(request.getDescription())
+            .imageUrl(request.getImageUrl())
+            .build());
+    }
+
+    @Transactional
+    public void setActive(Long id, boolean active) {
+        roomRepository.findById(id)
+            .orElseThrow(() -> new NotFoundException("Không tìm thấy phòng."))
+            .setActive(active);
     }
 }

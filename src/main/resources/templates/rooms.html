@@ -14,6 +14,18 @@
             <span class="eyebrow">Tất cả phòng</span>
             <h2>Khám phá lựa chọn homestay phù hợp với bạn</h2>
         </div>
+        <form class="search-box room-search" th:action="@{/rooms}" th:object="${search}" method="get">
+            <div class="field"><label for="city">Địa điểm</label><input type="text" th:field="*{city}"></div>
+            <div class="field"><label for="checkInDate">Ngày đến</label><input type="date" th:field="*{checkInDate}"></div>
+            <div class="field"><label for="checkOutDate">Ngày đi</label><input type="date" th:field="*{checkOutDate}"></div>
+            <div class="field"><label for="guestCount">Khách</label><input type="number" th:field="*{guestCount}" min="1"></div>
+            <button type="submit" class="primary-btn">Tìm phòng</button>
+        </form>
+        <div th:if="${errorMessage}" class="message error-message" th:text="${errorMessage}">Lỗi</div>
+        <div class="empty-state card-panel" th:if="${errorMessage == null and rooms.isEmpty()}">
+            <p>Không có phòng phù hợp.</p>
+            <a class="secondary-btn" th:href="@{/rooms}">Xem tất cả phòng</a>
+        </div>
         <div class="room-grid room-grid-wide">
             <article class="room-card" th:each="room : ${rooms}">
                 <img th:src="${room.imageUrl}" th:alt="${room.title}">

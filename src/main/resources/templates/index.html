@@ -57,25 +57,25 @@
     </section>
 
     <section class="search-panel">
-        <div class="container search-box">
+        <form class="container search-box" th:action="@{/rooms}" method="get">
             <div class="field">
-                <label>Địa điểm</label>
-                <input type="text" value="Đà Lạt, Nha Trang, Hội An" />
+                <label for="city">Địa điểm</label>
+                <input id="city" name="city" type="text" placeholder="Đà Lạt, Nha Trang, Hội An...">
             </div>
             <div class="field">
-                <label>Ngày đến</label>
-                <input type="date" />
+                <label for="checkInDate">Ngày đến</label>
+                <input id="checkInDate" name="checkInDate" type="date">
             </div>
             <div class="field">
-                <label>Ngày đi</label>
-                <input type="date" />
+                <label for="checkOutDate">Ngày đi</label>
+                <input id="checkOutDate" name="checkOutDate" type="date">
             </div>
             <div class="field">
-                <label>Khách</label>
-                <input type="text" value="2 người" />
+                <label for="guestCount">Khách</label>
+                <input id="guestCount" name="guestCount" type="number" min="1" value="2">
             </div>
-            <button class="primary-btn">Tìm phòng</button>
-        </div>
+            <button type="submit" class="primary-btn">Tìm phòng</button>
+        </form>
     </section>
 
     <section class="benefits container" id="experiences">

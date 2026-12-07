@@ -16,7 +16,7 @@
         <div class="detail-content">
             <span class="eyebrow" th:text="${room.city}">Đà Lạt</span>
             <h1 th:text="${room.title}">Villa Sunset View</h1>
-            <div class="stars large-stars">★★★★★</div>
+            <div class="stars large-stars" th:text="${#strings.repeat('★', room.rating)}">★★★★★</div>
             <p class="detail-description" th:text="${room.description}">Mô tả</p>
             <div class="room-meta detail-meta">
                 <span th:text="${room.maxGuests + ' khách'}">4 khách</span>

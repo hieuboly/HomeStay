@@ -1,15 +1,20 @@
 package com.homestay.controller;
 
-import com.homestay.entity.Room;
 import com.homestay.dto.BookingRequest;
+import com.homestay.entity.Room;
+import com.homestay.exception.BusinessException;
 import com.homestay.service.BookingService;
 import com.homestay.service.RoomService;
 import jakarta.validation.Valid;
-import org.springframework.validation.BindingResult;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
 public class BookingController {
@@ -24,7 +29,7 @@ public class BookingController {
 
     @GetMapping("/booking/{roomId}")
     public String bookingForm(@PathVariable Long roomId, Model model) {
-        model.addAttribute("room", roomService.getRoomById(roomId));
+        model.addAttribute("room", roomService.getActiveRoom(roomId));
         model.addAttribute("bookingRequest", new BookingRequest());
         return "booking-form";
     }
@@ -35,7 +40,7 @@ public class BookingController {
                                 BindingResult bindingResult,
                                 Authentication authentication,
                                 Model model) {
-        Room room = roomService.getRoomById(roomId);
+        Room room = roomService.getActiveRoom(roomId);
         if (bindingResult.hasErrors()) {
             model.addAttribute("room", room);
             model.addAttribute("errorMessage", bindingResult.getAllErrors().getFirst().getDefaultMessage());
@@ -43,11 +48,9 @@ public class BookingController {
         }
 
         try {
-            String username = authentication != null && authentication.isAuthenticated()
-                && !"anonymousUser".equals(authentication.getPrincipal()) ? authentication.getName() : null;
-            var booking = bookingService.createBooking(roomId, username, bookingRequest);
+            var booking = bookingService.createBooking(roomId, authentication.getName(), bookingRequest);
             return "redirect:/booking/success/" + booking.getId();
-        } catch (IllegalArgumentException ex) {
+        } catch (BusinessException ex) {
             model.addAttribute("room", room);
             model.addAttribute("errorMessage", ex.getMessage());
             return "booking-form";
@@ -60,5 +63,17 @@ public class BookingController {
             .anyMatch(authority -> "ROLE_ADMIN".equals(authority.getAuthority()));
         model.addAttribute("booking", bookingService.getBookingById(bookingId, authentication.getName(), administrator));
         return "booking-success";
+    }
+
+    @PostMapping("/bookings/{bookingId}/cancel")
+    public String cancelBooking(@PathVariable Long bookingId, Authentication authentication,
+                                RedirectAttributes redirect) {
+        try {
+            bookingService.cancelByGuest(bookingId, authentication.getName());
+            redirect.addFlashAttribute("successMessage", "Đã hủy đặt phòng.");
+        } catch (BusinessException ex) {
+            redirect.addFlashAttribute("errorMessage", ex.getMessage());
+        }
+        return "redirect:/profile";
     }
 }

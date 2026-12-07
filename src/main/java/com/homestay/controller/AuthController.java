@@ -1,6 +1,7 @@
 package com.homestay.controller;
 
 import com.homestay.dto.RegistrationRequest;
+import com.homestay.exception.BusinessException;
 import com.homestay.service.AccountService;
 import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
@@ -43,7 +44,7 @@ public class AuthController {
         }
         try {
             accountService.register(request);
-        } catch (IllegalArgumentException ex) {
+        } catch (BusinessException ex) {
             model.addAttribute("errorMessage", ex.getMessage());
             return "register";
         }

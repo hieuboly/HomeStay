@@ -830,3 +830,13 @@ th {
         flex-direction: column;
     }
 }
+
+.room-search {
+    margin-bottom: 28px;
+}
+
+.row-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}

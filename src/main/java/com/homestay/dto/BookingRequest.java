@@ -6,13 +6,17 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
+import org.springframework.format.annotation.DateTimeFormat;
+
 import java.time.LocalDate;
 
 public class BookingRequest {
     @NotNull(message = "Vui lòng chọn ngày nhận phòng.")
     @FutureOrPresent(message = "Ngày nhận phòng không được ở trong quá khứ.")
+    @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
     private LocalDate checkInDate;
     @NotNull(message = "Vui lòng chọn ngày trả phòng.")
+    @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
     private LocalDate checkOutDate;
     @NotNull(message = "Vui lòng nhập số khách.")
     @Min(value = 1, message = "Số khách tối thiểu là 1.")

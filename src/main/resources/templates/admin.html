@@ -9,12 +9,12 @@
 <div th:replace="~{fragments/header :: siteHeader}"></div>
 
 <main class="container page-shell admin-shell">
+    <div th:if="${errorMessage}" class="message error-message" th:text="${errorMessage}">Lỗi</div>
     <section id="rooms">
         <div class="section-heading">
             <span class="eyebrow">Quản lý</span>
             <h2>Thêm phòng mới</h2>
         </div>
-        <div th:if="${errorMessage}" class="message error-message" th:text="${errorMessage}">Lỗi</div>
         <form th:action="@{/admin/rooms}" th:object="${roomRequest}" method="post" class="admin-form card-panel">
             <div class="two-col-grid">
                 <div class="field-group"><label>Tiêu đề</label><input th:field="*{title}" required maxlength="150"></div>
@@ -29,6 +29,40 @@
             </div>
             <button class="primary-btn" type="submit">Lưu phòng</button>
         </form>
+    </section>
+
+    <section class="admin-list">
+        <div class="section-heading">
+            <span class="eyebrow">Phòng</span>
+            <h2>Danh sách phòng</h2>
+        </div>
+        <div class="table-wrap card-panel">
+            <table>
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Phòng</th>
+                    <th>Thành phố</th>
+                    <th>Trạng thái</th>
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="room : ${rooms}">
+                    <td th:text="${room.id}">1</td>
+                    <td th:text="${room.title}">Phòng</td>
+                    <td th:text="${room.city}">Đà Lạt</td>
+                    <td th:text="${room.active ? 'Đang hiển thị' : 'Đang ẩn'}">Đang hiển thị</td>
+                    <td>
+                        <form method="post" th:action="@{/admin/rooms/{id}/active(id=${room.id})}">
+                            <input type="hidden" name="active" th:value="${!room.active}">
+                            <button type="submit" class="secondary-btn" th:text="${room.active ? 'Ẩn' : 'Hiện'}">Ẩn</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
     </section>
 
     <section class="admin-list" id="bookings">
@@ -46,6 +80,7 @@
                     <th>Ngày</th>
                     <th>Tổng tiền</th>
                     <th>Trạng thái</th>
+                    <th></th>
                 </tr>
                 </thead>
                 <tbody>
@@ -55,10 +90,26 @@
                     <td th:text="${booking.room.title}">Phòng</td>
                     <td th:text="${booking.checkInDate + ' → ' + booking.checkOutDate}">Ngày</td>
                     <td th:text="${#numbers.formatDecimal(booking.totalPrice, 0, 'COMMA', 0, 'POINT') + 'đ'}">0đ</td>
-                    <td th:text="${booking.status}">PENDING</td>
+                    <td th:text="${booking.status.label}">Chờ xác nhận</td>
+                    <td class="row-actions">
+                        <form th:if="${booking.status.name() == 'PENDING'}" method="post"
+                              th:action="@{/admin/bookings/{id}/confirm(id=${booking.id})}">
+                            <button type="submit" class="primary-btn">Xác nhận</button>
+                        </form>
+                        <form th:if="${booking.status.occupying}" method="post"
+                              th:action="@{/admin/bookings/{id}/cancel(id=${booking.id})}"
+                              onsubmit="return confirm('Hủy đặt phòng này?')">
+                            <button type="submit" class="secondary-btn">Hủy</button>
+                        </form>
+                    </td>
                 </tr>
                 </tbody>
             </table>
+            <div class="row-actions" th:if="${bookings.totalPages > 1}">
+                <a class="link-btn" th:if="${bookings.hasPrevious()}" th:href="@{/admin(page=${bookings.number - 1})}">← Trước</a>
+                <span th:text="${'Trang ' + (bookings.number + 1) + '/' + bookings.totalPages}">Trang 1/2</span>
+                <a class="link-btn" th:if="${bookings.hasNext()}" th:href="@{/admin(page=${bookings.number + 1})}">Sau →</a>
+            </div>
         </div>
     </section>
 </main>
