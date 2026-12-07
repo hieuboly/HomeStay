@@ -1,173 +1,67 @@
 <!DOCTYPE html>
 <html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
-<head>
-    <meta charset="UTF-8">
-    <title>Admin Dashboard - StayNest</title>
-    <link rel="stylesheet" th:href="@{/css/style.css}">
-</head>
+<head th:replace="~{fragments/layout :: head('Đơn đặt phòng')}"></head>
 <body>
-<div th:replace="~{fragments/header :: siteHeader}"></div>
+<header th:replace="~{fragments/layout :: header}"></header>
 
-<main class="container page-shell admin-shell">
-    <div th:if="${errorMessage}" class="message error-message" th:text="${errorMessage}">Lỗi</div>
-    <section id="rooms">
-        <div class="section-heading">
-            <span class="eyebrow">Quản lý</span>
-            <h2>Thêm homestay mới</h2>
-        </div>
-        <form th:action="@{/admin/homestays}" th:object="${homestayRequest}" method="post" class="admin-form card-panel">
-            <div class="two-col-grid">
-                <div class="field-group"><label>Tên homestay</label><input th:field="*{name}" required maxlength="150"></div>
-                <div class="field-group"><label>Thành phố</label><input th:field="*{city}" required maxlength="100"></div>
-                <div class="field-group"><label>Địa chỉ</label><input th:field="*{address}" required maxlength="255"></div>
-                <div class="field-group"><label>Đánh giá</label><input th:field="*{rating}" required type="number" min="1" max="5"></div>
-                <div class="field-group"><label>Ảnh</label><input th:field="*{imageUrl}" required maxlength="1000"></div>
-                <div class="field-group full-width"><label>Mô tả</label><textarea th:field="*{description}" rows="3" maxlength="1000"></textarea></div>
-            </div>
-            <button class="primary-btn" type="submit">Lưu homestay</button>
-        </form>
-    </section>
-
-    <section>
-        <div class="section-heading">
-            <span class="eyebrow">Quản lý</span>
-            <h2>Thêm phòng mới</h2>
-        </div>
-        <form th:action="@{/admin/rooms}" th:object="${roomRequest}" method="post" class="admin-form card-panel">
-            <div class="two-col-grid">
-                <div class="field-group"><label>Tiêu đề</label><input th:field="*{title}" required maxlength="150"></div>
-                <div class="field-group"><label>Homestay</label>
-                    <select th:field="*{homestayId}" required>
-                        <option value="">-- Chọn homestay --</option>
-                        <option th:each="homestay : ${homestays}" th:value="${homestay.id}" th:text="${homestay.name + ' - ' + homestay.city}">Villa</option>
-                    </select>
-                </div>
-                <div class="field-group"><label>Giá / đêm</label><input type="number" th:field="*{pricePerNight}" min="0.01" step="0.01" required></div>
-                <div class="field-group"><label>Số khách tối đa</label><input type="number" th:field="*{maxGuests}" min="1" required></div>
-                <div class="field-group"><label>Phòng ngủ</label><input type="number" th:field="*{bedrooms}" min="0" required></div>
-                <div class="field-group"><label>Phòng tắm</label><input type="number" th:field="*{bathrooms}" min="0" required></div>
-                <div class="field-group"><label>Ảnh</label><input th:field="*{imageUrl}" required maxlength="1000"></div>
-                <div class="field-group full-width"><label>Mô tả</label><textarea th:field="*{description}" rows="4" maxlength="1000"></textarea></div>
-            </div>
-            <button class="primary-btn" type="submit">Lưu phòng</button>
-        </form>
-    </section>
-
-    <section class="admin-list">
-        <div class="section-heading">
-            <span class="eyebrow">Phòng</span>
-            <h2>Danh sách phòng</h2>
-        </div>
-        <div class="table-wrap card-panel">
+<main class="container page stack">
+    <h1>Đơn đặt phòng</h1>
+    <p th:if="${errorMessage}" class="message error-message" role="alert" th:text="${errorMessage}">Lỗi</p>
+    <section class="stack" th:if="${!refunds.isEmpty()}">
+        <h2>Cần hoàn tiền</h2>
+        <p class="muted">Hoàn tiền trên trang quản lý của cổng thanh toán, sau đó đánh dấu tại đây.</p>
+        <div class="table-wrap">
             <table>
-                <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Phòng</th>
-                    <th>Homestay</th>
-                    <th>Trạng thái</th>
-                    <th></th>
-                </tr>
-                </thead>
-                <tbody>
-                <tr th:each="room : ${rooms}">
-                    <td th:text="${room.id}">1</td>
-                    <td th:text="${room.title}">Phòng</td>
-                    <td th:text="${room.homestay.name + ' - ' + room.homestay.city}">Villa</td>
-                    <td th:text="${room.active ? 'Đang hiển thị' : 'Đang ẩn'}">Đang hiển thị</td>
-                    <td>
-                        <form method="post" th:action="@{/admin/rooms/{id}/active(id=${room.id})}">
-                            <input type="hidden" name="active" th:value="${!room.active}">
-                            <button type="submit" class="secondary-btn" th:text="${room.active ? 'Ẩn' : 'Hiện'}">Ẩn</button>
-                        </form>
-                    </td>
-                </tr>
-                </tbody>
-            </table>
-        </div>
-    </section>
-
-    <section class="admin-list" th:if="${!refunds.isEmpty()}">
-        <div class="section-heading">
-            <span class="eyebrow">Thanh toán</span>
-            <h2>Cần hoàn tiền</h2>
-        </div>
-        <div class="table-wrap card-panel">
-            <p>Hoàn tiền trên trang quản lý của cổng thanh toán, sau đó đánh dấu tại đây.</p>
-            <table>
-                <thead>
-                <tr>
-                    <th>Booking</th>
-                    <th>Cổng</th>
-                    <th>Mã giao dịch</th>
-                    <th>Số tiền</th>
-                    <th></th>
-                </tr>
-                </thead>
+                <thead><tr><th>Đơn</th><th>Cổng</th><th>Mã giao dịch</th><th class="num">Số tiền</th><th></th></tr></thead>
                 <tbody>
                 <tr th:each="refund : ${refunds}">
-                    <td th:text="${refund.bookingId}">1</td>
+                    <td th:text="${'#' + refund.bookingId}">#1</td>
                     <td th:text="${refund.gateway}">vnpay</td>
                     <td th:text="${refund.gatewayTransactionNo}">123</td>
-                    <td th:text="${#numbers.formatDecimal(refund.amount, 0, 'COMMA', 0, 'POINT') + 'đ'}">0đ</td>
-                    <td>
-                        <form method="post" th:action="@{/admin/payments/{id}/refunded(id=${refund.id})}">
-                            <button type="submit" class="secondary-btn">Đã hoàn tiền</button>
-                        </form>
-                    </td>
+                    <td class="num" th:text="${#numbers.formatDecimal(refund.amount, 1, 'POINT', 0, 'COMMA') + 'đ'}">0đ</td>
+                    <td><form class="row" method="post" th:action="@{/admin/payments/{id}/refunded(id=${refund.id})}">
+                        <button type="submit" class="btn btn-small">Đã hoàn tiền</button>
+                    </form></td>
                 </tr>
                 </tbody>
             </table>
         </div>
+        <h2>Tất cả đơn</h2>
     </section>
 
-    <section class="admin-list" id="bookings">
-        <div class="section-heading">
-            <span class="eyebrow">Booking</span>
-            <h2>Danh sách đặt phòng</h2>
-        </div>
-        <div class="table-wrap card-panel">
-            <table>
-                <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Khách</th>
-                    <th>Phòng</th>
-                    <th>Ngày</th>
-                    <th>Tổng tiền</th>
-                    <th>Trạng thái</th>
-                    <th></th>
-                </tr>
-                </thead>
-                <tbody>
-                <tr th:each="booking : ${bookings}">
-                    <td th:text="${booking.id}">1</td>
-                    <td th:text="${booking.customerName}">Tên</td>
-                    <td th:text="${booking.room.homestay.name + ' - ' + booking.room.title}">Phòng</td>
-                    <td th:text="${booking.checkInDate + ' → ' + booking.checkOutDate}">Ngày</td>
-                    <td th:text="${#numbers.formatDecimal(booking.totalPrice, 0, 'COMMA', 0, 'POINT') + 'đ'}">0đ</td>
-                    <td th:text="${booking.status.label + (booking.paid ? ' (đã thanh toán)' : '')}">Chờ xác nhận</td>
-                    <td class="row-actions">
-                        <form th:if="${booking.status.name() == 'PENDING'}" method="post"
-                              th:action="@{/admin/bookings/{id}/confirm(id=${booking.id})}">
-                            <button type="submit" class="primary-btn">Xác nhận</button>
-                        </form>
-                        <form th:if="${booking.status.occupying}" method="post"
-                              th:action="@{/admin/bookings/{id}/cancel(id=${booking.id})}"
-                              onsubmit="return confirm('Hủy đặt phòng này?')">
-                            <button type="submit" class="secondary-btn">Hủy</button>
-                        </form>
-                    </td>
-                </tr>
-                </tbody>
-            </table>
-            <div class="row-actions" th:if="${bookings.totalPages > 1}">
-                <a class="link-btn" th:if="${bookings.hasPrevious()}" th:href="@{/admin(page=${bookings.number - 1})}">← Trước</a>
-                <span th:text="${'Trang ' + (bookings.number + 1) + '/' + bookings.totalPages}">Trang 1/2</span>
-                <a class="link-btn" th:if="${bookings.hasNext()}" th:href="@{/admin(page=${bookings.number + 1})}">Sau →</a>
-            </div>
-        </div>
-    </section>
+    <p class="empty" th:if="${bookings.isEmpty()}">Chưa có đơn đặt phòng nào.</p>
+    <div class="table-wrap" th:if="${!bookings.isEmpty()}">
+        <table>
+            <thead><tr><th>Đơn</th><th>Khách</th><th>Phòng</th><th>Ngày ở</th><th class="num">Tổng tiền</th><th>Trạng thái</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="booking : ${bookings}">
+                <td th:text="${'#' + booking.id}">#1</td>
+                <td class="nowrap"><span th:text="${booking.customerName}">Tên</span><br><span class="muted small" th:text="${booking.customerPhone}">090</span></td>
+                <td><span th:text="${booking.room.homestay.name}">Villa</span><br><span class="muted small" th:text="${booking.room.title}">Phòng</span></td>
+                <td class="nowrap"><span th:text="${#temporals.format(booking.checkInDate, 'dd/MM/yyyy')}">10/10/2026</span><br><span th:text="${#temporals.format(booking.checkOutDate, 'dd/MM/yyyy')}">12/10/2026</span></td>
+                <td class="num" th:text="${#numbers.formatDecimal(booking.totalPrice, 1, 'POINT', 0, 'COMMA') + 'đ'}">0đ</td>
+                <td><th:block th:replace="~{fragments/layout :: status(${booking})}"></th:block></td>
+                <td><div class="row">
+                    <form th:if="${booking.status.name() == 'PENDING'}" method="post" th:action="@{/admin/bookings/{id}/confirm(id=${booking.id})}">
+                        <button type="submit" class="btn btn-small btn-primary">Xác nhận</button>
+                    </form>
+                    <form th:if="${booking.status.occupying}" method="post" th:action="@{/admin/bookings/{id}/cancel(id=${booking.id})}"
+                          onsubmit="return confirm('Hủy đơn đặt phòng này?')">
+                        <button type="submit" class="btn btn-small btn-danger">Hủy</button>
+                    </form>
+                </div></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+    <nav class="row" aria-label="Phân trang" th:if="${bookings.totalPages > 1}">
+        <a class="btn btn-small" th:if="${bookings.hasPrevious()}" th:href="@{/admin(page=${bookings.number - 1})}">Trang trước</a>
+        <span th:text="${'Trang ' + (bookings.number + 1) + '/' + bookings.totalPages}">Trang 1/2</span>
+        <a class="btn btn-small" th:if="${bookings.hasNext()}" th:href="@{/admin(page=${bookings.number + 1})}">Trang sau</a>
+    </nav>
 </main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:src="@{/js/app.js}"></script>
 </body>
 </html>

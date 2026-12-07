@@ -1,70 +1,42 @@
 <!DOCTYPE html>
-<html lang="vi" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hồ sơ của tôi - StayNest</title>
-    <link rel="stylesheet" th:href="@{/css/style.css}">
-</head>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Đặt phòng của tôi')}"></head>
 <body>
-<div th:replace="~{fragments/header :: siteHeader}"></div>
+<header th:replace="~{fragments/layout :: header}"></header>
 
-<main class="container page-shell profile-shell">
-    <section class="profile-card card-panel">
-        <span class="eyebrow">Tài khoản</span>
-        <h1>Hồ sơ của tôi</h1>
-        <dl class="profile-details">
-            <div><dt>Tên đăng nhập</dt><dd th:text="${user.username}">username</dd></div>
-            <div><dt>Email</dt><dd th:text="${user.email}">email@example.com</dd></div>
-        </dl>
-    </section>
-
-    <section class="profile-bookings">
-        <div class="section-heading">
-            <span class="eyebrow">Lịch sử</span>
-            <h2>Đặt phòng của tôi</h2>
-        </div>
-        <div th:if="${successMessage}" class="message success-message" th:text="${successMessage}">OK</div>
-        <div th:if="${errorMessage}" class="message error-message" th:text="${errorMessage}">Lỗi</div>
-        <div class="table-wrap card-panel" th:if="${!bookings.isEmpty()}">
-            <table>
-                <thead>
-                <tr>
-                    <th>Mã đặt</th>
-                    <th>Homestay</th>
-                    <th>Nhận phòng</th>
-                    <th>Trả phòng</th>
-                    <th>Tổng tiền</th>
-                    <th>Trạng thái</th>
-                    <th></th>
-                </tr>
-                </thead>
-                <tbody>
-                <tr th:each="booking : ${bookings}">
-                    <td th:text="${booking.id}">1</td>
-                    <td th:text="${booking.room.homestay.name + ' - ' + booking.room.title}">Homestay</td>
-                    <td th:text="${booking.checkInDate}">2026-10-10</td>
-                    <td th:text="${booking.checkOutDate}">2026-10-12</td>
-                    <td th:text="${#numbers.formatDecimal(booking.totalPrice, 0, 'COMMA', 0, 'POINT') + 'đ'}">0đ</td>
-                    <td th:text="${booking.status.label + (booking.paid ? ' (đã thanh toán)' : '')}">Chờ xác nhận</td>
-                    <td class="row-actions">
-                        <a class="link-btn" th:href="@{/booking/success/{id}(id=${booking.id})}"
-                           th:text="${booking.payable ? 'Thanh toán' : 'Chi tiết'}">Chi tiết</a>
-                        <form th:if="${booking.isCancellableByGuest(today)}" method="post"
-                              th:action="@{/bookings/{id}/cancel(id=${booking.id})}"
-                              onsubmit="return confirm('Bạn chắc chắn muốn hủy đặt phòng này?')">
-                            <button type="submit" class="secondary-btn">Hủy</button>
-                        </form>
-                    </td>
-                </tr>
-                </tbody>
-            </table>
-        </div>
-        <div class="empty-state card-panel" th:if="${bookings.isEmpty()}">
-            <p>Bạn chưa có lượt đặt phòng nào.</p>
-            <a class="primary-btn" th:href="@{/homestays}">Khám phá homestay</a>
-        </div>
-    </section>
+<main class="container page stack">
+    <h1>Đặt phòng của tôi</h1>
+    <p class="muted" th:text="${user.username + ', ' + user.email}">username, email</p>
+    <p th:if="${successMessage}" class="message success-message" role="status" th:text="${successMessage}">OK</p>
+    <p th:if="${errorMessage}" class="message error-message" role="alert" th:text="${errorMessage}">Lỗi</p>
+    <div class="empty" th:if="${bookings.isEmpty()}">
+        <p>Bạn chưa đặt phòng nào.</p>
+        <a class="btn btn-primary" th:href="@{/homestays}">Tìm homestay</a>
+    </div>
+    <div>
+        <article class="booking-row" th:each="booking : ${bookings}">
+            <img th:src="${booking.room.imageUrl}" alt="" loading="lazy">
+            <div>
+                <h3 th:text="${booking.room.homestay.name}">Villa</h3>
+                <p th:text="${booking.room.title}">Phòng đôi</p>
+                <p class="muted"><span th:text="${#temporals.format(booking.checkInDate, 'dd/MM/yyyy')}">10/10/2026</span> đến <span th:text="${#temporals.format(booking.checkOutDate, 'dd/MM/yyyy')}">12/10/2026</span></p>
+                <p class="row"><span class="price" th:text="${#numbers.formatDecimal(booking.totalPrice, 1, 'POINT', 0, 'COMMA') + 'đ'}">0đ</span>
+                    <th:block th:replace="~{fragments/layout :: status(${booking})}"></th:block></p>
+            </div>
+            <div class="row">
+                <a class="btn btn-small" th:classappend="${booking.payable ? 'btn-sun' : ''}" th:href="@{/booking/success/{id}(id=${booking.id})}"
+                   th:text="${booking.payable ? 'Thanh toán' : 'Chi tiết'}">Chi tiết</a>
+                <form th:if="${booking.isCancellableByGuest(today)}" method="post"
+                      th:action="@{/bookings/{id}/cancel(id=${booking.id})}"
+                      onsubmit="return confirm('Bạn chắc chắn muốn hủy đặt phòng này?')">
+                    <button type="submit" class="btn btn-small btn-danger">Hủy</button>
+                </form>
+            </div>
+        </article>
+    </div>
 </main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:src="@{/js/app.js}"></script>
 </body>
 </html>

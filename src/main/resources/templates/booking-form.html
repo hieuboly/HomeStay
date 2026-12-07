@@ -1,60 +1,40 @@
 <!DOCTYPE html>
 <html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
-<head>
-    <meta charset="UTF-8">
-    <title>Đặt phòng - StayNest</title>
-    <link rel="stylesheet" th:href="@{/css/style.css}">
-</head>
+<head th:replace="~{fragments/layout :: head('Đặt phòng')}"></head>
 <body>
-<div th:replace="~{fragments/header :: siteHeader}"></div>
+<header th:replace="~{fragments/layout :: header}"></header>
 
-<main class="container page-shell booking-shell">
-    <div class="booking-layout">
-        <div class="booking-summary card-panel">
-            <img th:src="${room.imageUrl}" th:alt="${room.title}">
-            <div class="card-body">
-                <span class="eyebrow" th:text="${room.homestay.name + ' - ' + room.homestay.city}">Đà Lạt</span>
-                <h2 th:text="${room.title}">Villa Sunset View</h2>
-                <p th:text="${room.description}">Mô tả</p>
-                <div class="detail-price">
-                    <strong th:text="${#numbers.formatDecimal(room.pricePerNight, 0, 'COMMA', 0, 'POINT') + 'đ'}">1.200.000đ</strong>
-                    <span>/đêm</span>
-                </div>
+<main class="container page split">
+    <div class="stack">
+        <h1>Đặt phòng</h1>
+        <p th:if="${errorMessage}" class="message error-message" role="alert" th:text="${errorMessage}">Lỗi</p>
+        <form class="form-grid" th:action="@{/booking/{id}(id=${room.id})}" th:object="${bookingRequest}" method="post">
+            <div class="field"><label for="checkInDate">Nhận phòng</label><input type="date" th:field="*{checkInDate}" required></div>
+            <div class="field"><label for="checkOutDate">Trả phòng</label><input type="date" th:field="*{checkOutDate}" required></div>
+            <div class="field full">
+                <label for="guestCount" th:text="${'Số khách (tối đa ' + room.maxGuests + ')'}">Số khách</label>
+                <input type="number" th:field="*{guestCount}" min="1" th:max="${room.maxGuests}" required>
             </div>
-        </div>
-
-        <div class="booking-form-panel card-panel">
-            <h2>Thông tin đặt phòng</h2>
-            <div th:if="${errorMessage}" class="message error-message" th:text="${errorMessage}">Lỗi</div>
-            <form th:action="@{/booking/{roomId}(roomId=${room.id})}" th:object="${bookingRequest}" method="post">
-                <div class="field-group">
-                    <label for="checkInDate">Ngày nhận phòng</label>
-                    <input id="checkInDate" type="date" th:field="*{checkInDate}" required>
-                </div>
-                <div class="field-group">
-                    <label for="checkOutDate">Ngày trả phòng</label>
-                    <input id="checkOutDate" type="date" th:field="*{checkOutDate}" required>
-                </div>
-                <div class="field-group">
-                    <label for="guestCount">Số khách</label>
-                    <input id="guestCount" type="number" th:field="*{guestCount}" min="1" th:attr="max=${room.maxGuests}" required>
-                </div>
-                <div class="field-group">
-                    <label for="customerName">Họ tên</label>
-                    <input id="customerName" type="text" th:field="*{customerName}" required>
-                </div>
-                <div class="field-group">
-                    <label for="customerPhone">Số điện thoại</label>
-                    <input id="customerPhone" type="text" th:field="*{customerPhone}" required>
-                </div>
-                <div class="field-group">
-                    <label for="notes">Ghi chú</label>
-                    <textarea id="notes" th:field="*{notes}" rows="3"></textarea>
-                </div>
-                <button type="submit" class="primary-btn auth-btn">Xác nhận đặt phòng</button>
-            </form>
-        </div>
+            <div class="field"><label for="customerName">Họ tên</label><input type="text" th:field="*{customerName}" autocomplete="name" maxlength="120" required></div>
+            <div class="field"><label for="customerPhone">Số điện thoại</label><input type="tel" th:field="*{customerPhone}" autocomplete="tel" required></div>
+            <div class="field full"><label for="notes">Ghi chú (không bắt buộc)</label><textarea th:field="*{notes}" rows="3" maxlength="1000"></textarea></div>
+            <button type="submit" class="btn btn-primary full">Đặt phòng</button>
+        </form>
     </div>
+    <aside class="panel summary">
+        <img th:src="${room.imageUrl}" alt="">
+        <div>
+            <h3 th:text="${room.title}">Phòng đôi</h3>
+            <p class="muted" th:text="${room.homestay.name + ', ' + room.homestay.city}">Villa</p>
+        </div>
+        <dl class="facts-list">
+            <div><dt>Giá mỗi đêm</dt><dd th:text="${#numbers.formatDecimal(room.pricePerNight, 1, 'POINT', 0, 'COMMA') + 'đ'}">700.000đ</dd></div>
+            <div class="total"><dt>Tạm tính</dt><dd th:attr="data-price-per-night=${room.pricePerNight}">Chọn ngày để xem</dd></div>
+        </dl>
+    </aside>
 </main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:src="@{/js/app.js}"></script>
 </body>
 </html>

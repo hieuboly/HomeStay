@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title + ' | StayNest'}">StayNest</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&amp;display=swap">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header class="site-header" th:fragment="header">
+    <div class="container">
+        <a class="brand" th:href="@{/}"><span>StayNest</span></a>
+        <nav aria-label="Chính">
+            <a th:href="@{/homestays}">Homestay</a>
+            <a sec:authorize="hasRole('USER')" th:href="@{/profile}">Đặt phòng của tôi</a>
+            <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin}">Đơn đặt phòng</a>
+            <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/homestays}">Quản lý homestay</a>
+        </nav>
+        <div class="row" sec:authorize="isAnonymous()">
+            <a class="btn btn-small" th:href="@{/login}">Đăng nhập</a>
+            <a class="btn btn-small btn-primary" th:href="@{/register}">Đăng ký</a>
+        </div>
+        <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post">
+            <button type="submit" class="btn btn-small">Đăng xuất</button>
+        </form>
+    </div>
+</header>
+
+<footer class="site-footer" th:fragment="footer">
+    <div class="container">
+        <span>StayNest, đặt homestay tại Việt Nam</span>
+        <a th:href="@{/homestays}">Xem tất cả homestay</a>
+    </div>
+</footer>
+
+<form class="search" method="get" th:fragment="search(action, withCity)" th:action="${action}">
+    <div class="field" th:if="${withCity}">
+        <label for="city">Địa điểm</label>
+        <input id="city" name="city" type="text" placeholder="Đà Lạt, Hội An..." th:value="${search?.city}">
+    </div>
+    <div class="field">
+        <label for="checkInDate">Nhận phòng</label>
+        <input id="checkInDate" name="checkInDate" type="date" th:value="${search?.checkInDate}">
+    </div>
+    <div class="field">
+        <label for="checkOutDate">Trả phòng</label>
+        <input id="checkOutDate" name="checkOutDate" type="date" th:value="${search?.checkOutDate}">
+    </div>
+    <div class="field">
+        <label for="guestCount">Số khách</label>
+        <input id="guestCount" name="guestCount" type="number" min="1" placeholder="2" th:value="${search?.guestCount}">
+    </div>
+    <button type="submit" class="btn btn-sun">Tìm phòng</button>
+</form>
+
+<div class="cards" th:fragment="cards(results, query)">
+    <a class="card" th:each="result : ${results}" th:with="homestay=${result.homestay()}"
+       th:href="@{/homestays/{id}(id=${homestay.id})} + ${query}">
+        <img th:src="${homestay.imageUrl}" alt="" loading="lazy">
+        <div class="card-top">
+            <h3 th:text="${homestay.name}">Villa Sunset View</h3>
+            <span class="rating" th:text="${homestay.rating}">5</span>
+        </div>
+        <p class="muted" th:text="${homestay.city + ', ' + result.rooms().size() + ' phòng phù hợp'}">Đà Lạt</p>
+        <p>Từ <span class="price" th:text="${#numbers.formatDecimal(result.lowestPrice(), 1, 'POINT', 0, 'COMMA') + 'đ'}">700.000đ</span> /đêm</p>
+    </a>
+</div>
+
+<th:block th:fragment="status(booking)">
+    <span th:class="${'badge badge-' + booking.status.name()}" th:text="${booking.status.label}">Chờ xác nhận</span>
+    <span class="badge badge-CONFIRMED" th:if="${booking.paid}">Đã thanh toán trực tuyến</span>
+</th:block>
+</body>
+</html>

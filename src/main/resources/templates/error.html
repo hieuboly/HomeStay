@@ -1,20 +1,18 @@
 <!DOCTYPE html>
-<html lang="vi" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <title>Có lỗi xảy ra - StayNest</title>
-    <link rel="stylesheet" th:href="@{/css/style.css}">
-</head>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Có lỗi xảy ra')}"></head>
 <body>
-<main class="container page-shell">
-    <div class="success-card card-panel" th:switch="${status}">
-        <h1 th:text="${status}">500</h1>
-        <p th:case="404">Không tìm thấy nội dung bạn yêu cầu.</p>
-        <p th:case="403">Bạn không có quyền thực hiện thao tác này.</p>
-        <p th:case="400">Yêu cầu không hợp lệ.</p>
-        <p th:case="*">Hệ thống gặp sự cố, vui lòng thử lại sau.</p>
-        <a class="primary-btn" th:href="@{/}">Về trang chủ</a>
+<main class="container page narrow stack">
+    <a class="brand" th:href="@{/}"><span>StayNest</span></a>
+    <div th:switch="${status}">
+        <h1 th:case="404">Không tìm thấy nội dung bạn yêu cầu</h1>
+        <h1 th:case="403">Bạn không có quyền thực hiện thao tác này</h1>
+        <h1 th:case="400">Yêu cầu không hợp lệ</h1>
+        <h1 th:case="*">Hệ thống gặp sự cố, vui lòng thử lại sau</h1>
     </div>
+    <p class="muted" th:text="${'Mã lỗi ' + status}">Mã lỗi 500</p>
+    <p><a class="btn btn-primary" th:href="@{/}">Về trang chủ</a></p>
 </main>
+<script th:src="@{/js/app.js}"></script>
 </body>
 </html>

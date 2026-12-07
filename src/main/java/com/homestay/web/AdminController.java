@@ -37,8 +37,15 @@ public class AdminController {
     }
 
     @GetMapping
-    public String adminDashboard(@RequestParam(defaultValue = "0") int page, Model model) {
-        return dashboard(page, model);
+    public String bookings(@RequestParam(defaultValue = "0") int page, Model model) {
+        model.addAttribute("refunds", paymentService.getRefundsRequired());
+        model.addAttribute("bookings", bookingService.getBookings(page));
+        return "admin";
+    }
+
+    @GetMapping("/homestays")
+    public String homestays(Model model) {
+        return homestaysPage(null, model);
     }
 
     @PostMapping("/homestays")
@@ -47,10 +54,10 @@ public class AdminController {
                                  Model model) {
         if (bindingResult.hasErrors()) {
             model.addAttribute("errorMessage", bindingResult.getAllErrors().getFirst().getDefaultMessage());
-            return dashboard(0, model);
+            return homestaysPage("homestay", model);
         }
         homestayService.create(request);
-        return "redirect:/admin";
+        return "redirect:/admin/homestays";
     }
 
     @PostMapping("/rooms")
@@ -59,16 +66,16 @@ public class AdminController {
                              Model model) {
         if (bindingResult.hasErrors()) {
             model.addAttribute("errorMessage", bindingResult.getAllErrors().getFirst().getDefaultMessage());
-            return dashboard(0, model);
+            return homestaysPage("room", model);
         }
         roomService.create(request);
-        return "redirect:/admin";
+        return "redirect:/admin/homestays";
     }
 
     @PostMapping("/rooms/{id}/active")
     public String setRoomActive(@PathVariable Long id, @RequestParam boolean active) {
         roomService.setActive(id, active);
-        return "redirect:/admin";
+        return "redirect:/admin/homestays";
     }
 
     @PostMapping("/bookings/{id}/confirm")
@@ -95,7 +102,9 @@ public class AdminController {
         return "redirect:/admin";
     }
 
-    private String dashboard(int page, Model model) {
+    /** openForm: form đang nhập lỗi cần mở sẵn, hoặc null. */
+    private String homestaysPage(String openForm, Model model) {
+        model.addAttribute("openForm", openForm);
         if (!model.containsAttribute("homestayRequest")) {
             model.addAttribute("homestayRequest", new HomestayRequest());
         }
@@ -104,8 +113,6 @@ public class AdminController {
         }
         model.addAttribute("homestays", homestayService.getAll());
         model.addAttribute("rooms", roomService.getAllRooms());
-        model.addAttribute("refunds", paymentService.getRefundsRequired());
-        model.addAttribute("bookings", bookingService.getBookings(page));
-        return "admin";
+        return "admin-homestays";
     }
 }

@@ -1,24 +1,25 @@
 <!DOCTYPE html>
-<html lang="vi" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <title>Thanh toán giả lập - StayNest</title>
-    <link rel="stylesheet" th:href="@{/css/style.css}">
-</head>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Thanh toán giả lập')}"></head>
 <body>
-<main class="container page-shell">
-    <div class="success-card card-panel">
-        <h1>Thanh toán giả lập</h1>
-        <p>Trang này chỉ để demo, không thu tiền thật.</p>
-        <div class="success-details">
-            <p><strong>Đặt phòng:</strong> <span th:text="${'#' + payment.bookingId}">#1</span></p>
-            <p><strong>Số tiền:</strong> <span th:text="${#numbers.formatDecimal(payment.amount, 0, 'COMMA', 0, 'POINT') + 'đ'}">0đ</span></p>
-        </div>
-        <form class="row-actions pay-actions" method="post" th:action="@{/payments/demo/{ref}(ref=${payment.txnRef})}">
-            <button class="primary-btn" type="submit" name="success" value="true">Thanh toán thành công</button>
-            <button class="secondary-btn" type="submit" name="success" value="false">Thanh toán thất bại</button>
-        </form>
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main class="container page narrow stack">
+    <h1>Thanh toán giả lập</h1>
+    <p>Trang này chỉ để demo, không thu tiền thật.</p>
+    <div class="panel">
+        <dl class="facts-list">
+            <div><dt>Đặt phòng</dt><dd th:text="${'#' + payment.bookingId}">#1</dd></div>
+            <div class="total"><dt>Số tiền</dt><dd class="price" th:text="${#numbers.formatDecimal(payment.amount, 1, 'POINT', 0, 'COMMA') + 'đ'}">0đ</dd></div>
+        </dl>
     </div>
+    <form class="row" method="post" th:action="@{/payments/demo/{ref}(ref=${payment.txnRef})}">
+        <button class="btn btn-sun" type="submit" name="success" value="true">Thanh toán thành công</button>
+        <button class="btn" type="submit" name="success" value="false">Thanh toán thất bại</button>
+    </form>
 </main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:src="@{/js/app.js}"></script>
 </body>
 </html>

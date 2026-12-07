@@ -1,67 +1,43 @@
 <!DOCTYPE html>
-<html lang="vi" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title th:text="${homestay.name} + ' - StayNest'">Homestay</title>
-    <link rel="stylesheet" th:href="@{/css/style.css}">
-</head>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head(${homestay.name})}"></head>
 <body>
-<div th:replace="~{fragments/header :: siteHeader}"></div>
+<header th:replace="~{fragments/layout :: header}"></header>
 
-<main class="container page-shell">
-    <div class="detail-layout">
-        <div class="detail-image-wrap">
-            <img th:src="${homestay.imageUrl}" th:alt="${homestay.name}">
-        </div>
-        <div class="detail-content">
-            <span class="eyebrow" th:text="${homestay.city}">Đà Lạt</span>
-            <h1 th:text="${homestay.name}">Villa Sunset View</h1>
-            <div class="stars large-stars" th:text="${#strings.repeat('★', homestay.rating)}">★★★★★</div>
-            <p th:text="${homestay.address + ', ' + homestay.city}">Địa chỉ</p>
-            <p class="detail-description" th:text="${homestay.description}">Mô tả</p>
-        </div>
+<main class="container page">
+    <img class="cover" th:src="${homestay.imageUrl}" alt="">
+    <div class="stack">
+        <h1 th:text="${homestay.name}">Villa Sunset View</h1>
+        <p class="row">
+            <span class="rating" th:text="${homestay.rating}">5</span>
+            <span class="muted" th:text="${homestay.address + ', ' + homestay.city}">Địa chỉ</span>
+        </p>
+        <p th:text="${homestay.description}">Mô tả</p>
     </div>
 
-    <section class="section-pad">
-        <div class="section-heading">
-            <span class="eyebrow">Phòng</span>
-            <h2>Chọn phòng của bạn</h2>
-        </div>
-        <form class="search-box room-search" th:action="@{/homestays/{id}(id=${homestay.id})}" th:object="${search}" method="get">
-            <div class="field"><label for="checkInDate">Ngày đến</label><input type="date" th:field="*{checkInDate}"></div>
-            <div class="field"><label for="checkOutDate">Ngày đi</label><input type="date" th:field="*{checkOutDate}"></div>
-            <div class="field"><label for="guestCount">Khách</label><input type="number" th:field="*{guestCount}" min="1"></div>
-            <button type="submit" class="primary-btn">Tìm phòng</button>
-        </form>
-        <div th:if="${errorMessage}" class="message error-message" th:text="${errorMessage}">Lỗi</div>
-        <div class="empty-state card-panel" th:if="${errorMessage == null and rooms.isEmpty()}">
+    <section class="section stack">
+        <h2>Chọn phòng</h2>
+        <form th:replace="~{fragments/layout :: search(@{/homestays/{id}(id=${homestay.id})}, false)}"></form>
+        <p th:if="${errorMessage}" class="message error-message" role="alert" th:text="${errorMessage}">Lỗi</p>
+        <div class="empty" th:if="${errorMessage == null and rooms.isEmpty()}">
             <p>Homestay này không còn phòng phù hợp.</p>
-            <a class="secondary-btn" th:href="@{/homestays}">Xem homestay khác</a>
+            <a class="btn" th:href="@{/homestays} + ${search.stayQuery}">Xem homestay khác</a>
         </div>
-        <div class="room-grid">
-            <article class="room-card" th:each="room : ${rooms}">
-                <img th:src="${room.imageUrl}" th:alt="${room.title}">
-                <div class="room-card-body">
-                    <h3 th:text="${room.title}">Phòng đôi</h3>
+        <div>
+            <article class="room-row" th:each="room : ${rooms}">
+                <div>
+                    <h3><a th:href="@{/rooms/{id}(id=${room.id})}" th:text="${room.title}">Phòng đôi</a></h3>
+                    <p class="muted" th:text="${room.maxGuests + ' khách, ' + room.bedrooms + ' phòng ngủ, ' + room.bathrooms + ' phòng tắm'}">2 khách</p>
                     <p th:text="${room.description}">Mô tả</p>
-                    <div class="room-meta">
-                        <span th:text="${room.maxGuests + ' khách'}">4 khách</span>
-                        <span th:text="${room.bedrooms + ' phòng ngủ'}">2 phòng ngủ</span>
-                        <span th:text="${room.bathrooms + ' phòng tắm'}">2 phòng tắm</span>
-                    </div>
-                    <div class="room-footer">
-                        <div>
-                            <strong th:text="${#numbers.formatDecimal(room.pricePerNight, 0, 'COMMA', 0, 'POINT') + 'đ'}">700.000đ</strong>
-                            <span>/đêm</span>
-                        </div>
-                        <a th:href="@{/rooms/{id}(id=${room.id})}">Chi tiết</a>
-                        <a th:href="@{/booking/{id}(id=${room.id})} + ${search.stayQuery}">Đặt phòng</a>
-                    </div>
                 </div>
+                <p><span class="price" th:text="${#numbers.formatDecimal(room.pricePerNight, 1, 'POINT', 0, 'COMMA') + 'đ'}">700.000đ</span> /đêm</p>
+                <a class="btn btn-primary" th:href="@{/booking/{id}(id=${room.id})} + ${search.stayQuery}">Đặt phòng</a>
             </article>
         </div>
     </section>
 </main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:src="@{/js/app.js}"></script>
 </body>
 </html>

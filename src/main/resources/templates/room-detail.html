@@ -1,38 +1,30 @@
 <!DOCTYPE html>
 <html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
-<head>
-    <meta charset="UTF-8">
-    <title th:text="${room.title} + ' - StayNest'">Room Detail</title>
-    <link rel="stylesheet" th:href="@{/css/style.css}">
-</head>
+<head th:replace="~{fragments/layout :: head(${room.title})}"></head>
 <body>
-<div th:replace="~{fragments/header :: siteHeader}"></div>
+<header th:replace="~{fragments/layout :: header}"></header>
 
-<main class="container page-shell">
-    <div class="detail-layout">
-        <div class="detail-image-wrap">
-            <img th:src="${room.imageUrl}" th:alt="${room.title}">
+<main class="container page">
+    <img class="cover" th:src="${room.imageUrl}" alt="">
+    <div class="split">
+        <div class="stack">
+            <a th:href="@{/homestays/{id}(id=${room.homestay.id})}" th:text="${room.homestay.name + ', ' + room.homestay.city}">Villa</a>
+            <h1 th:text="${room.title}">Phòng đôi</h1>
+            <p th:text="${room.description}">Mô tả</p>
         </div>
-        <div class="detail-content">
-            <span class="eyebrow" th:text="${room.homestay.name + ' - ' + room.homestay.city}">Đà Lạt</span>
-            <h1 th:text="${room.title}">Villa Sunset View</h1>
-            <div class="stars large-stars" th:text="${#strings.repeat('★', room.homestay.rating)}">★★★★★</div>
-            <p class="detail-description" th:text="${room.description}">Mô tả</p>
-            <div class="room-meta detail-meta">
-                <span th:text="${room.maxGuests + ' khách'}">4 khách</span>
-                <span th:text="${room.bedrooms + ' phòng ngủ'}">2 phòng ngủ</span>
-                <span th:text="${room.bathrooms + ' phòng tắm'}">2 phòng tắm</span>
-            </div>
-            <div class="detail-price">
-                <strong th:text="${#numbers.formatDecimal(room.pricePerNight, 0, 'COMMA', 0, 'POINT') + 'đ'}">1.200.000đ</strong>
-                <span>/đêm</span>
-            </div>
-            <div class="detail-actions">
-                <a class="primary-btn" th:href="@{/booking/{id}(id=${room.id})}">Đặt phòng ngay</a>
-                <a class="secondary-btn" th:href="@{/homestays/{id}(id=${room.homestay.id})}">Xem phòng khác</a>
-            </div>
-        </div>
+        <aside class="panel stack">
+            <p><span class="price" th:text="${#numbers.formatDecimal(room.pricePerNight, 1, 'POINT', 0, 'COMMA') + 'đ'}">700.000đ</span> /đêm</p>
+            <dl class="facts-list">
+                <div><dt>Số khách tối đa</dt><dd th:text="${room.maxGuests}">2</dd></div>
+                <div><dt>Phòng ngủ</dt><dd th:text="${room.bedrooms}">1</dd></div>
+                <div><dt>Phòng tắm</dt><dd th:text="${room.bathrooms}">1</dd></div>
+            </dl>
+            <a class="btn btn-primary" th:href="@{/booking/{id}(id=${room.id})}">Đặt phòng</a>
+        </aside>
     </div>
 </main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:src="@{/js/app.js}"></script>
 </body>
 </html>

@@ -62,7 +62,7 @@ class WebFlowTest {
         mvc.perform(get(homestayUrl)).andExpect(status().isOk())
             .andExpect(content().string(containsString("/booking/" + room.getId())));
         mvc.perform(post("/admin/rooms/{id}/active", room.getId()).param("active", "false")
-            .with(user("admin").roles("ADMIN")).with(csrf())).andExpect(redirectedUrl("/admin"));
+            .with(user("admin").roles("ADMIN")).with(csrf())).andExpect(redirectedUrl("/admin/homestays"));
         entityManager.flush();
         mvc.perform(get("/rooms/" + room.getId())).andExpect(status().isNotFound());
         mvc.perform(get(homestayUrl)).andExpect(status().isOk())
@@ -120,7 +120,7 @@ class WebFlowTest {
         var admin = user("admin").roles("ADMIN");
         mvc.perform(post("/admin/homestays").with(csrf()).with(admin).param("name", "Nhà Huế").param("city", "Huế")
                 .param("address", "1 Lê Lợi").param("rating", "5").param("imageUrl", url))
-            .andExpect(redirectedUrl("/admin"));
+            .andExpect(redirectedUrl("/admin/homestays"));
         Long homestayId = homestays.getAll().getLast().getId();
         var create = post("/admin/rooms").with(csrf()).param("title", "Long URL")
             .param("homestayId", homestayId.toString())
@@ -130,7 +130,7 @@ class WebFlowTest {
             .andExpect(status().isOk())
             .andExpect(content().string(containsString("error-message")));
         mvc.perform(get("/admin").with(user("guest"))).andExpect(status().isForbidden());
-        mvc.perform(create.with(admin)).andExpect(redirectedUrl("/admin"));
+        mvc.perform(create.with(admin)).andExpect(redirectedUrl("/admin/homestays"));
         assertThat(rooms.getAllRooms()).anyMatch(room -> url.equals(room.getImageUrl()) && room.isActive());
     }
 }
