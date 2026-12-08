@@ -16,7 +16,7 @@ class BookingPolicyTest {
 
     @Test
     void acceptsBookingStartingTodayWithMaximumGuests() {
-        assertThatCode(() -> policy.validate(TODAY, 2, TODAY, TODAY.plusDays(1), 2)).doesNotThrowAnyException();
+        assertThatCode(() -> policy.validate(TODAY, 2, TODAY, TODAY.plusDays(BookingPolicy.MAX_NIGHTS), 2)).doesNotThrowAnyException();
     }
 
     @Test
@@ -25,6 +25,7 @@ class BookingPolicyTest {
         assertRejected(null, TODAY.plusDays(1), 1);
         assertRejected(TODAY, TODAY, 1);
         assertRejected(TODAY, null, 1);
+        assertRejected(TODAY, TODAY.plusDays(BookingPolicy.MAX_NIGHTS + 1), 1);
         assertRejected(TODAY, TODAY.plusDays(1), 0);
         assertRejected(TODAY, TODAY.plusDays(1), 3);
     }

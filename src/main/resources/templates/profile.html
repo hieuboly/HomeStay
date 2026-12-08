@@ -6,7 +6,7 @@
 
 <main class="container page stack">
     <h1>Đặt phòng của tôi</h1>
-    <p class="muted" th:text="${user.username + ', ' + user.email}">username, email</p>
+    <p class="muted" th:text="${user.googleId != null ? user.email : user.username + ', ' + user.email}">username, email</p>
     <p th:if="${successMessage}" class="message success-message" role="status" th:text="${successMessage}">OK</p>
     <p th:if="${errorMessage}" class="message error-message" role="alert" th:text="${errorMessage}">Lỗi</p>
     <div class="empty" th:if="${bookings.isEmpty()}">

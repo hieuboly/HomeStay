@@ -8,7 +8,6 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import lombok.Setter;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
@@ -19,7 +18,6 @@ import java.time.LocalDateTime;
 @Entity
 @Table(name = "bookings")
 @Getter
-@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
@@ -77,6 +75,10 @@ public class Booking {
 
     public void expire() {
         status = BookingStatus.EXPIRED;
+    }
+
+    void markPaid(LocalDateTime time) {
+        paidAt = time;
     }
 
     public boolean isPaid() {

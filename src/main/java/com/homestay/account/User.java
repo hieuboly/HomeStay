@@ -31,6 +31,10 @@ public class User {
     @Column(nullable = false)
     private String password;
 
+    /** Mã tài khoản Google; null nếu đăng ký bằng mật khẩu. */
+    @Column(unique = true)
+    private String googleId;
+
     @Enumerated(EnumType.STRING)
     @JdbcTypeCode(SqlTypes.VARCHAR)
     @Column(nullable = false, length = 20)

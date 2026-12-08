@@ -85,6 +85,10 @@ public abstract class BookingTestBase {
     }
 
     protected Booking book(String username, LocalDate checkIn, LocalDate checkOut) {
+        return book(room, username, checkIn, checkOut);
+    }
+
+    protected Booking book(Room room, String username, LocalDate checkIn, LocalDate checkOut) {
         BookingRequest request = new BookingRequest();
         request.setCheckInDate(checkIn);
         request.setCheckOutDate(checkOut);

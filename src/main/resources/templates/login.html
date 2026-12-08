@@ -9,11 +9,14 @@
         <h1>Đăng nhập</h1>
         <p th:if="${param.registered}" class="message success-message" role="status">Đăng ký thành công, mời bạn đăng nhập.</p>
         <p th:if="${param.error}" class="message error-message" role="alert">Tên đăng nhập hoặc mật khẩu không đúng.</p>
+        <p th:if="${param.emailRegistered}" class="message error-message" role="alert">Email này đã được đăng ký bằng mật khẩu. Vui lòng đăng nhập bằng tên đăng nhập và mật khẩu.</p>
+        <p th:if="${param.googleError}" class="message error-message" role="alert">Đăng nhập Google không thành công, vui lòng thử lại.</p>
         <form class="stack" th:action="@{/login}" method="post">
             <div class="field"><label for="username">Tên đăng nhập</label><input id="username" name="username" type="text" autocomplete="username" required></div>
             <div class="field"><label for="password">Mật khẩu</label><input id="password" name="password" type="password" autocomplete="current-password" required></div>
             <button type="submit" class="btn btn-primary">Đăng nhập</button>
         </form>
+        <a th:if="${googleEnabled}" class="btn" th:href="@{/oauth2/authorization/google}">Tiếp tục với Google</a>
         <p>Chưa có tài khoản? <a th:href="@{/register}">Đăng ký</a></p>
     </div>
 </main>

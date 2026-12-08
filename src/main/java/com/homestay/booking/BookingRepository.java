@@ -26,6 +26,8 @@ interface BookingRepository extends JpaRepository<Booking, Long> {
     @EntityGraph(attributePaths = {"room.homestay", "user"})
     Optional<Booking> findWithDetailsById(Long id);
 
+    long countByUser_IdAndStatus(Long userId, BookingStatus status);
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select booking from Booking booking where booking.id = :id")
     Optional<Booking> findByIdForUpdate(@Param("id") Long id);

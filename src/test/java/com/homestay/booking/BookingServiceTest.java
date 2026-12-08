@@ -74,7 +74,7 @@ class BookingServiceTest extends BookingTestBase {
         Booking stale = book("alice", START, START.plusDays(1));
         Booking confirmed = book("alice", START.plusDays(1), START.plusDays(2));
         bookingService.confirm(confirmed.getId());
-        jdbc.update("update bookings set created_at = ?", LocalDateTime.now().minusHours(25));
+        jdbc.update("update bookings set created_at = ?", LocalDateTime.now().minusHours(3));
         Booking fresh = book("alice", START.plusDays(2), START.plusDays(3));
 
         bookingService.expirePendingBookings();
@@ -82,6 +82,43 @@ class BookingServiceTest extends BookingTestBase {
         assertThat(statusOf(stale)).isEqualTo(BookingStatus.EXPIRED);
         assertThat(statusOf(confirmed)).isEqualTo(BookingStatus.CONFIRMED);
         assertThat(statusOf(fresh)).isEqualTo(BookingStatus.PENDING);
+    }
+
+    @Test
+    void concurrentBookingsOfDifferentRoomsRespectPendingLimit() throws Exception {
+        int attempts = 6;
+        List<Room> rooms = new ArrayList<>();
+        for (int i = 0; i < attempts; i++) {
+            rooms.add(createRoom("100"));
+        }
+        CountDownLatch start = new CountDownLatch(1);
+        int successes = 0;
+        try (var pool = Executors.newFixedThreadPool(attempts)) {
+            List<Future<Boolean>> results = new ArrayList<>();
+            for (Room target : rooms) {
+                results.add(pool.submit(() -> {
+                    start.await();
+                    try {
+                        book(target, "alice", START, START.plusDays(1));
+                        return true;
+                    } catch (BusinessException ex) {
+                        return false;
+                    }
+                }));
+            }
+            start.countDown();
+            for (Future<Boolean> result : results) {
+                if (result.get()) {
+                    successes++;
+                }
+            }
+        }
+        assertThat(successes).isEqualTo(BookingPolicy.MAX_PENDING);
+
+        // Đơn đã xác nhận không tính vào giới hạn; người khác không bị ảnh hưởng.
+        bookingService.confirm(bookings.findAll().getFirst().getId());
+        assertThat(book("alice", START, START.plusDays(1)).getId()).isNotNull();
+        assertThat(book("bob", START.plusDays(1), START.plusDays(2)).getId()).isNotNull();
     }
 
     @Test

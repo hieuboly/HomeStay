@@ -40,7 +40,7 @@ public class BookingService {
     public BookingService(BookingRepository bookingRepository, RoomService roomService,
                           AccountService accountService, PaymentService paymentService,
                           ApplicationEventPublisher events, Clock clock,
-                          @Value("${app.booking.pending-hold:24h}") Duration pendingHold) {
+                          @Value("${app.booking.pending-hold:2h}") Duration pendingHold) {
         this.bookingRepository = bookingRepository;
         this.roomService = roomService;
         this.accountService = accountService;
@@ -52,12 +52,14 @@ public class BookingService {
 
     @Transactional
     public Booking createBooking(Long roomId, String username, BookingRequest request) {
-        // Phải khóa phòng trước mọi truy vấn khác để hai lượt đặt cùng phòng chạy lần lượt.
+        // Phải khóa phòng rồi tới người đặt trước mọi truy vấn khác, để các phép kiểm tra dưới đây thấy dữ liệu mới nhất.
         Room room = roomService.lockActiveRoom(roomId);
-        User user = accountService.getUser(username);
+        User user = accountService.lockUser(username);
         LocalDate checkIn = request.getCheckInDate();
         LocalDate checkOut = request.getCheckOutDate();
         bookingPolicy.validate(LocalDate.now(clock), room.getMaxGuests(), checkIn, checkOut, request.getGuestCount());
+        bookingPolicy.validatePendingCount(
+            bookingRepository.countByUser_IdAndStatus(user.getId(), BookingStatus.PENDING));
         if (bookingRepository.existsOverlapping(roomId, checkIn, checkOut, BookingStatus.OCCUPYING)) {
             throw new BusinessException("Phòng đã được đặt trong khoảng thời gian này.");
         }
@@ -139,7 +141,7 @@ public class BookingService {
             paymentService.requireRefund(paymentId);
             return;
         }
-        booking.setPaidAt(LocalDateTime.now(clock));
+        booking.markPaid(LocalDateTime.now(clock));
         if (booking.getStatus() == BookingStatus.PENDING) {
             booking.confirm();
             publishStatus(booking);

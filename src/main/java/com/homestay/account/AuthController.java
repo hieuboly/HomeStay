@@ -2,6 +2,7 @@ package com.homestay.account;
 
 import com.homestay.shared.BusinessException;
 import jakarta.validation.Valid;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -13,8 +14,17 @@ class AuthController {
 
     private final AccountService accountService;
 
-    public AuthController(AccountService accountService) {
+    private final boolean googleEnabled;
+
+    public AuthController(AccountService accountService,
+                          @Value("${app.google.client-id:}") String googleClientId) {
         this.accountService = accountService;
+        this.googleEnabled = !googleClientId.isBlank();
+    }
+
+    @org.springframework.web.bind.annotation.ModelAttribute("googleEnabled")
+    public boolean googleEnabled() {
+        return googleEnabled;
     }
 
     @GetMapping("/login")

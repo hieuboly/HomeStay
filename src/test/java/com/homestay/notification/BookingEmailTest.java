@@ -37,14 +37,14 @@ class BookingEmailTest extends BookingTestBase {
 
         retry.retry();
 
-        awaitOutbox("COMPLETED");
+        awaitOutbox();
         ArgumentCaptor<SimpleMailMessage> sent = ArgumentCaptor.forClass(SimpleMailMessage.class);
         verify(mailSender, timeout(5000).times(2)).send(sent.capture());
         assertThat(sent.getValue().getTo()).containsExactly("alice@test.vn");
         assertThat(sent.getValue().getSubject()).contains("Chờ xác nhận");
     }
 
-    private void awaitOutbox(String expected) {
+    private void awaitOutbox(String... expected) {
         await().atMost(Duration.ofSeconds(10)).untilAsserted(() -> assertThat(
             jdbc.queryForList("select STATUS from EVENT_PUBLICATION", String.class)).containsExactly(expected));
     }
