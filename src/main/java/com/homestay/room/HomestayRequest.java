@@ -29,4 +29,16 @@ public class HomestayRequest {
     @NotBlank(message = "Vui lòng nhập đường dẫn ảnh.")
     @Size(max = 1000, message = "Đường dẫn ảnh không được vượt quá 1000 ký tự.")
     private String imageUrl;
+
+    /** Điền sẵn form sửa. */
+    public static HomestayRequest from(Homestay homestay) {
+        HomestayRequest request = new HomestayRequest();
+        request.setName(homestay.getName());
+        request.setCity(homestay.getCity());
+        request.setAddress(homestay.getAddress());
+        request.setRating(homestay.getRating());
+        request.setDescription(homestay.getDescription());
+        request.setImageUrl(homestay.getImageUrl());
+        return request;
+    }
 }

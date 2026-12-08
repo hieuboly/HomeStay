@@ -24,6 +24,12 @@ public class RoomService {
         return roomRepository.findAllByOrderByHomestay_IdAscIdAsc();
     }
 
+    /** Lấy cả phòng đang ẩn, dành cho trang quản trị. */
+    public Room getRoom(Long id) {
+        return roomRepository.findWithHomestayById(id)
+            .orElseThrow(() -> new NotFoundException("Không tìm thấy phòng."));
+    }
+
     public Room getActiveRoom(Long id) {
         return roomRepository.findByIdAndActiveTrue(id)
             .orElseThrow(() -> new NotFoundException("Không tìm thấy phòng."));
@@ -48,6 +54,22 @@ public class RoomService {
             .description(request.getDescription())
             .imageUrl(request.getImageUrl())
             .build());
+    }
+
+    /**
+     * Không đổi homestay của phòng, vì các đơn đã đặt sẽ hiện sai nơi ở.
+     * Giá mới chỉ áp dụng cho đơn mới: mỗi booking đã lưu tổng tiền riêng.
+     */
+    @Transactional
+    public void update(Long id, RoomRequest request) {
+        Room room = getRoom(id);
+        room.setTitle(request.getTitle());
+        room.setPricePerNight(request.getPricePerNight());
+        room.setMaxGuests(request.getMaxGuests());
+        room.setBedrooms(request.getBedrooms());
+        room.setBathrooms(request.getBathrooms());
+        room.setDescription(request.getDescription());
+        room.setImageUrl(request.getImageUrl());
     }
 
     @Transactional

@@ -67,6 +67,17 @@ public class HomestayService {
             .build());
     }
 
+    @Transactional
+    public void update(Long id, HomestayRequest request) {
+        Homestay homestay = getHomestay(id);
+        homestay.setName(request.getName());
+        homestay.setCity(request.getCity());
+        homestay.setAddress(request.getAddress());
+        homestay.setRating(request.getRating());
+        homestay.setDescription(request.getDescription());
+        homestay.setImageUrl(request.getImageUrl());
+    }
+
     private List<Room> filter(List<Room> rooms, RoomSearchRequest request) {
         int guests = request.getGuestCount() == null ? 1 : request.getGuestCount();
         Set<Long> occupied = findOccupied(request.getCheckInDate(), request.getCheckOutDate());

@@ -15,6 +15,9 @@ interface RoomRepository extends JpaRepository<Room, Long> {
     List<Room> findAllByOrderByHomestay_IdAscIdAsc();
 
     @EntityGraph(attributePaths = "homestay")
+    Optional<Room> findWithHomestayById(Long id);
+
+    @EntityGraph(attributePaths = "homestay")
     Optional<Room> findByIdAndActiveTrue(Long id);
 
     List<Room> findByHomestay_IdAndActiveTrueOrderByPricePerNightAsc(Long homestayId);

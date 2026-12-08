@@ -12,6 +12,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.util.HtmlUtils;
 
 import java.time.LocalDate;
 
@@ -132,5 +133,47 @@ class WebFlowTest {
         mvc.perform(get("/admin").with(user("guest"))).andExpect(status().isForbidden());
         mvc.perform(create.with(admin)).andExpect(redirectedUrl("/admin/homestays"));
         assertThat(rooms.getAllRooms()).anyMatch(room -> url.equals(room.getImageUrl()) && room.isActive());
+    }
+
+    @Test
+    void adminEditsHomestayAndRoom() throws Exception {
+        var admin = user("admin").roles("ADMIN");
+        Room room = rooms.getAllRooms().getFirst();
+        Long homestayId = room.getHomestay().getId();
+        Long otherHomestayId = homestays.getAll().getLast().getId();
+        String homestayUrl = "/admin/homestays/" + homestayId + "/edit";
+        String roomUrl = "/admin/rooms/" + room.getId() + "/edit";
+
+        mvc.perform(get("/admin/homestays").with(admin)).andExpect(status().isOk())
+            .andExpect(content().string(containsString(homestayUrl)))
+            .andExpect(content().string(containsString(roomUrl)));
+        mvc.perform(get(homestayUrl).with(admin)).andExpect(status().isOk())
+            .andExpect(content().string(containsString("value=\"" + HtmlUtils.htmlEscape(room.getHomestay().getName()) + "\"")))
+            .andExpect(content().string(containsString("action=\"" + homestayUrl + "\"")))
+            .andExpect(content().string(containsString("_csrf")));
+        mvc.perform(get(roomUrl).with(admin)).andExpect(status().isOk())
+            .andExpect(content().string(containsString("value=\"" + HtmlUtils.htmlEscape(room.getTitle()) + "\"")))
+            .andExpect(content().string(containsString("action=\"" + roomUrl + "\"")));
+        mvc.perform(get(roomUrl).with(user("guest"))).andExpect(status().isForbidden());
+        mvc.perform(get("/admin/rooms/999999/edit").with(admin)).andExpect(status().isNotFound());
+
+        mvc.perform(post(homestayUrl).with(csrf()).with(admin).param("name", "Tên mới").param("city", "Huế")
+                .param("address", "1 Lê Lợi").param("rating", "3").param("imageUrl", "x"))
+            .andExpect(redirectedUrl("/admin/homestays"));
+        mvc.perform(post(roomUrl).with(csrf()).with(admin).param("title", ""))
+            .andExpect(status().isOk()).andExpect(content().string(containsString("error-message")));
+        mvc.perform(post(roomUrl).with(csrf()).with(admin).param("title", "Phòng mới")
+                .param("homestayId", otherHomestayId.toString()).param("pricePerNight", "123000")
+                .param("maxGuests", "5").param("bedrooms", "2").param("bathrooms", "1").param("imageUrl", "x"))
+            .andExpect(redirectedUrl("/admin/homestays"));
+
+        entityManager.flush();
+        entityManager.clear();
+        Room saved = rooms.getRoom(room.getId());
+        assertThat(saved.getTitle()).isEqualTo("Phòng mới");
+        assertThat(saved.getPricePerNight()).isEqualByComparingTo("123000");
+        assertThat(saved.getMaxGuests()).isEqualTo(5);
+        assertThat(saved.getHomestay().getId()).isEqualTo(homestayId).isNotEqualTo(otherHomestayId);
+        assertThat(saved.getHomestay().getName()).isEqualTo("Tên mới");
     }
 }

@@ -6,16 +6,12 @@
 
 <main class="container page stack">
     <h1>Quản lý homestay</h1>
+    <p th:if="${successMessage}" class="message success-message" role="status" th:text="${successMessage}">OK</p>
     <p th:if="${errorMessage}" class="message error-message" role="alert" th:text="${errorMessage}">Lỗi</p>
     <details class="panel" th:open="${openForm == 'homestay'}">
         <summary>Thêm homestay</summary>
         <form class="form-grid" th:action="@{/admin/homestays}" th:object="${homestayRequest}" method="post">
-            <div class="field"><label for="h-name">Tên homestay</label><input type="text" maxlength="150" th:field="*{name}" id="h-name" required></div>
-            <div class="field"><label for="h-city">Thành phố</label><input type="text" maxlength="100" th:field="*{city}" id="h-city" required></div>
-            <div class="field"><label for="h-address">Địa chỉ</label><input type="text" maxlength="255" th:field="*{address}" id="h-address" required></div>
-            <div class="field"><label for="h-rating">Xếp hạng (1 đến 5 sao)</label><input type="number" min="1" max="5" th:field="*{rating}" id="h-rating" required></div>
-            <div class="field full"><label for="h-imageUrl">Đường dẫn ảnh</label><input type="text" maxlength="1000" th:field="*{imageUrl}" id="h-imageUrl" required></div>
-            <div class="field full"><label for="h-description">Mô tả</label><textarea th:field="*{description}" id="h-description" rows="3" maxlength="1000"></textarea></div>
+            <th:block th:replace="~{fragments/admin-forms :: homestay-fields}"></th:block>
             <button class="btn btn-primary full" type="submit">Lưu homestay</button>
         </form>
     </details>
@@ -28,13 +24,7 @@
                     <option th:each="homestay : ${homestays}" th:value="${homestay.id}" th:text="${homestay.name + ', ' + homestay.city}">Villa</option>
                 </select>
             </div>
-            <div class="field"><label for="r-title">Tên phòng</label><input type="text" maxlength="150" th:field="*{title}" id="r-title" required></div>
-            <div class="field"><label for="r-pricePerNight">Giá mỗi đêm (đ)</label><input type="number" min="0.01" step="0.01" th:field="*{pricePerNight}" id="r-pricePerNight" required></div>
-            <div class="field"><label for="r-maxGuests">Số khách tối đa</label><input type="number" min="1" th:field="*{maxGuests}" id="r-maxGuests" required></div>
-            <div class="field"><label for="r-bedrooms">Phòng ngủ</label><input type="number" min="0" th:field="*{bedrooms}" id="r-bedrooms" required></div>
-            <div class="field"><label for="r-bathrooms">Phòng tắm</label><input type="number" min="0" th:field="*{bathrooms}" id="r-bathrooms" required></div>
-            <div class="field full"><label for="r-imageUrl">Đường dẫn ảnh</label><input type="text" maxlength="1000" th:field="*{imageUrl}" id="r-imageUrl" required></div>
-            <div class="field full"><label for="r-description">Mô tả</label><textarea th:field="*{description}" id="r-description" rows="3" maxlength="1000"></textarea></div>
+            <th:block th:replace="~{fragments/admin-forms :: room-fields}"></th:block>
             <button class="btn btn-primary full" type="submit">Lưu phòng</button>
         </form>
     </details>
@@ -43,6 +33,7 @@
         <div>
             <h2 th:text="${homestay.name}">Villa</h2>
             <p class="muted" th:text="${homestay.address + ', ' + homestay.city}">Địa chỉ</p>
+            <a th:href="@{/admin/homestays/{id}/edit(id=${homestay.id})}">Sửa homestay</a>
         </div>
         <div class="table-wrap">
             <table>
@@ -54,6 +45,7 @@
                     <td class="num" th:text="${#numbers.formatDecimal(room.pricePerNight, 1, 'POINT', 0, 'COMMA') + 'đ'}">0đ</td>
                     <td><span class="badge" th:classappend="${room.active ? 'badge-CONFIRMED' : ''}" th:text="${room.active ? 'Đang hiển thị' : 'Đang ẩn'}">Đang hiển thị</span></td>
                     <td><form class="row" method="post" th:action="@{/admin/rooms/{id}/active(id=${room.id})}">
+                        <a class="btn btn-small" th:href="@{/admin/rooms/{id}/edit(id=${room.id})}">Sửa</a>
                         <input type="hidden" name="active" th:value="${!room.active}">
                         <button type="submit" class="btn btn-small" th:text="${room.active ? 'Ẩn' : 'Hiện'}">Ẩn</button>
                     </form></td>

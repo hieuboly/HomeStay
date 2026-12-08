@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Sửa homestay')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main class="container page stack">
+    <h1>Sửa homestay</h1>
+    <p th:if="${errorMessage}" class="message error-message" role="alert" th:text="${errorMessage}">Lỗi</p>
+    <form class="form-grid" th:action="@{/admin/homestays/{id}/edit(id=${id})}" th:object="${homestayRequest}" method="post">
+        <th:block th:replace="~{fragments/admin-forms :: homestay-fields}"></th:block>
+        <div class="row full">
+            <button class="btn btn-primary" type="submit">Lưu thay đổi</button>
+            <a class="btn" th:href="@{/admin/homestays}">Quay lại</a>
+        </div>
+    </form>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

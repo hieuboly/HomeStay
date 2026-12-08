@@ -72,6 +72,49 @@ public class AdminController {
         return "redirect:/admin/homestays";
     }
 
+    @GetMapping("/homestays/{id}/edit")
+    public String editHomestay(@PathVariable Long id, Model model) {
+        model.addAttribute("homestayRequest", HomestayRequest.from(homestayService.getHomestay(id)));
+        return "admin-homestay-edit";
+    }
+
+    @PostMapping("/homestays/{id}/edit")
+    public String updateHomestay(@PathVariable Long id,
+                                 @Valid @ModelAttribute("homestayRequest") HomestayRequest request,
+                                 BindingResult bindingResult,
+                                 Model model, RedirectAttributes redirect) {
+        if (bindingResult.hasErrors()) {
+            model.addAttribute("errorMessage", bindingResult.getAllErrors().getFirst().getDefaultMessage());
+            return "admin-homestay-edit";
+        }
+        homestayService.update(id, request);
+        redirect.addFlashAttribute("successMessage", "Đã lưu homestay.");
+        return "redirect:/admin/homestays";
+    }
+
+    @GetMapping("/rooms/{id}/edit")
+    public String editRoom(@PathVariable Long id, Model model) {
+        var room = roomService.getRoom(id);
+        model.addAttribute("room", room);
+        model.addAttribute("roomRequest", RoomRequest.from(room));
+        return "admin-room-edit";
+    }
+
+    @PostMapping("/rooms/{id}/edit")
+    public String updateRoom(@PathVariable Long id,
+                             @Valid @ModelAttribute("roomRequest") RoomRequest request,
+                             BindingResult bindingResult,
+                             Model model, RedirectAttributes redirect) {
+        if (bindingResult.hasErrors()) {
+            model.addAttribute("errorMessage", bindingResult.getAllErrors().getFirst().getDefaultMessage());
+            model.addAttribute("room", roomService.getRoom(id));
+            return "admin-room-edit";
+        }
+        roomService.update(id, request);
+        redirect.addFlashAttribute("successMessage", "Đã lưu phòng.");
+        return "redirect:/admin/homestays";
+    }
+
     @PostMapping("/rooms/{id}/active")
     public String setRoomActive(@PathVariable Long id, @RequestParam boolean active) {
         roomService.setActive(id, active);

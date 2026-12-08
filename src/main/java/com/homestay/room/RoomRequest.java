@@ -49,4 +49,18 @@ public class RoomRequest {
     public void setDescription(String value) { this.description = value; }
     public String getImageUrl() { return imageUrl; }
     public void setImageUrl(String value) { this.imageUrl = value; }
+
+    /** Điền sẵn form sửa. */
+    public static RoomRequest from(Room room) {
+        RoomRequest request = new RoomRequest();
+        request.setHomestayId(room.getHomestay().getId());
+        request.setTitle(room.getTitle());
+        request.setPricePerNight(room.getPricePerNight());
+        request.setMaxGuests(room.getMaxGuests());
+        request.setBedrooms(room.getBedrooms());
+        request.setBathrooms(room.getBathrooms());
+        request.setDescription(room.getDescription());
+        request.setImageUrl(room.getImageUrl());
+        return request;
+    }
 }
